@@ -1,0 +1,58 @@
+% ==================================================================
+%  Análisis preliminar de las propiedades del problema
+%  Lo que exige la rúbrica:
+%   - Continuidad y diferenciabilidad.
+%   - Convexidad / no convexidad de f y de Omega.
+%   - Existencia de mínimos.
+%   - Posibles múltiples óptimos locales.
+%   - Posibles dificultades numéricas.
+%   - Identificación y justificación preliminar (no demostración exhaustiva).
+% ==================================================================
+\section{Análisis preliminar de las propiedades del problema}\label{sec:propiedades}
+
+\paragraph{Continuidad.} Cada término de $\sigma$ es composición de funciones
+continuas (diferencias, norma euclidiana, cuadrado), así que $\sigma$ es
+continua en todo $\R^{2n}$.
+
+\paragraph{Diferenciabilidad.} Mientras ningún par de nodos coincida, cada
+distancia $\sqrt{q_{ij}}$ es la raíz de un número positivo, que se puede
+derivar; así, $\sigma$ es diferenciable. Cuando dos nodos coinciden
+($\vect{p}_i=\vect{p}_j$), la distancia tiene un pico, como $\abs{t}$ en $t=0$
+(sección~\ref{sec:objetivo}), y $\sigma$ no es diferenciable. Esto afecta poco
+en la práctica. Dos nodos unidos por una arista nunca coinciden en $\Omega$,
+porque $\abs{y_u-y_v}\ge g$. Además, sin restricciones, \citet{deleeuw1984}
+demostró que en un mínimo local nunca coinciden dos nodos.
+
+\paragraph{Convexidad.} El conjunto $\Omega$ es convexo
+(sección~\ref{sec:factible}), pero $\sigma$ no lo es
+(sección~\ref{sec:clasificacion}).
+Por eso no aplica la propiedad de los problemas convexos, en los que todo
+mínimo local es global (\citealp[teorema~2.5, p.~16]{nocedal2006}, para el
+caso sin restricciones).
+
+\paragraph{Existencia de mínimos.} Bajo los supuestos~\ref{sup:aciclico} y~\ref{sup:lienzo}, $\Omega$ es compacto y
+no vacío y $\sigma$ es continua. Por el
+teorema de Weierstrass (una función continua alcanza su mínimo en un conjunto
+compacto no vacío), (P) tiene al menos un minimizador global.
+
+\paragraph{Múltiples óptimos.} En general, el óptimo no es único. Si se voltea un dibujo
+de izquierda a derecha ($x_i\mapsto W-x_i$), ninguna distancia cambia y las
+aristas siguen apuntando hacia abajo, así que el espejo de un dibujo óptimo también es óptimo. Del
+mismo modo, desplazar todo el dibujo horizontalmente no cambia ninguna
+distancia; si el dibujo no toca los bordes, hay infinitos óptimos. Además, como
+$\sigma$ no es convexa, puede haber mínimos locales que no son globales.
+\citet{zheng2019} observan que el resultado depende del punto inicial.
+
+\paragraph{Posibles dificultades numéricas.}
+\begin{enumerate}
+  \item \emph{No diferenciabilidad cuando dos nodos coinciden:} conviene
+    inicializar con todos los nodos en posiciones distintas.
+  \item \emph{Dependencia del punto inicial:} por la no convexidad, distintos
+    puntos de partida pueden llevar a mínimos locales distintos.
+  \item \emph{Costo de evaluación:} $\sigma$ tiene $n(n-1)/2$ términos, del
+    orden de $n^2$.
+  \item \emph{Convergencia lenta:} en el caso sin restricciones, la
+    mayorización converge casi siempre de forma lineal y lenta: cada iteración
+    reduce el error solo en una pequeña fracción, así que puede necesitar
+    muchas iteraciones \citep{deleeuw1988}.
+\end{enumerate}

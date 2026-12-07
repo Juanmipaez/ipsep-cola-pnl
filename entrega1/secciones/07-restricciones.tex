@@ -1,0 +1,45 @@
+% ==================================================================
+%  Restricciones
+%  Lo que exige la rúbrica:
+%   - Forma g_j(x) <= 0, h_k(x) = 0, más dominio y cotas.
+%   - Significado de cada restricción en el contexto.
+%   - Si alguna es no lineal: identificarla y explicar el origen de la no linealidad.
+% ==================================================================
+\section{Restricciones}\label{sec:restricciones}
+
+Las restricciones dicen qué dibujos son aceptables. En este problema hay dos
+exigencias: que todas las flechas apunten hacia abajo, para que se vea la
+jerarquía del grafo, y que ningún nodo se salga del lienzo. Ambas son
+desigualdades sencillas entre coordenadas, del tipo que \citet{dwyer2006}
+llaman \emph{restricciones de separación}.
+
+
+\subsection{Aristas hacia abajo}
+
+Para cada flecha $(u,v)\in E$, el nodo $v$ debe quedar al menos $g$ unidades
+más abajo que $u$:
+\begin{equation}\label{eq:r-aristas}
+  y_v-y_u+g\le0,\qquad (u,v)\in E .
+\end{equation}
+Son $m$ restricciones, una por arista. Para que puedan cumplirse, el grafo no
+puede tener ciclos: con $a\to b$ y $b\to a$, $a$ tendría que estar por encima
+de $b$ y $b$ por encima de $a$, lo cual es imposible. Por eso se supone que $G$
+es acíclico (supuesto~\ref{sup:aciclico}).
+
+\subsection{Contención en el lienzo}
+
+Ningún nodo puede salirse del lienzo por la izquierda, la derecha, abajo o
+arriba:
+\begin{equation}\label{eq:r-caja}
+  -x_i\le0,\qquad x_i-W\le0,\qquad -y_i\le0,\qquad y_i-H\le0,
+  \qquad i=1,\dots,n .
+\end{equation}
+Son las cotas~\eqref{eq:cotas} de las variables escritas en la forma
+$\le0$. En total son $4n$ restricciones.
+
+\medskip
+
+Hay $m+4n$ restricciones, todas de desigualdad, y ninguna de igualdad. Todas
+son \emph{lineales}: solo suman y restan coordenadas y constantes, sin
+productos, cuadrados ni raíces. Por eso el modelo no tiene restricciones no
+lineales, y toda la no linealidad del problema está en la función objetivo.

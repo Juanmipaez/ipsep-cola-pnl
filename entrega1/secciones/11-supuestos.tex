@@ -1,0 +1,51 @@
+% ==================================================================
+%  Supuestos de modelación
+%  Lo que exige la rúbrica:
+%   - Listar los supuestos (entorno supuesto) y por qué se adoptan.
+% ==================================================================
+\section{Supuestos de modelación}\label{sec:supuestos}
+
+\begin{supuesto}\label{sup:aciclico}
+El grafo $G$ es dirigido y acíclico. Con un ciclo dirigido, las
+restricciones~\eqref{eq:r-aristas} no tendrían solución
+(sección~\ref{sec:restricciones}).
+\end{supuesto}
+
+\begin{supuesto}\label{sup:conexo}
+El grafo subyacente (sin dirección) es conexo, para que toda distancia
+$\delta_{ij}$, y por tanto todo $d_{ij}$ y todo $w_{ij}$, sea finito y
+positivo.
+\end{supuesto}
+
+\begin{supuesto}\label{sup:puntos}
+Los nodos son puntos, sin tamaño, y no se exige que no se superpongan. Así,
+$\Omega$ es un poliedro.
+\end{supuesto}
+
+\begin{supuesto}\label{sup:lienzo}
+El lienzo $[0,W]\times[0,H]$ es fijo, con $W>0$ y $H\ge k\,g$, donde $k$ es
+el número de aristas del camino dirigido más largo. Es la condición para que
+$\Omega\neq\emptyset$.
+\end{supuesto}
+
+\begin{supuesto}\label{sup:longitud}
+Todas las aristas tienen la misma longitud ideal $L$, y $d_{ij}=L\,\delta_{ij}$,
+como en \citet{gansner2004} y \citet{dwyer2006}.
+\end{supuesto}
+
+\begin{supuesto}\label{sup:pesos}
+Los pesos son $w_{ij}=d_{ij}^{-2}$ \citep{gansner2004}, de modo que cada
+término de $\sigma$ es un error relativo~\eqref{eq:error-relativo}.
+\end{supuesto}
+
+\begin{supuesto}\label{sup:separacion}
+La separación vertical $g>0$ es la misma para todas las aristas. Podría
+usarse una separación distinta para cada arista, pero se toma la misma por
+simplicidad.
+\end{supuesto}
+
+\begin{supuesto}\label{sup:estatico}
+El dibujo es bidimensional y estático: se calcula una sola vez para un grafo
+dado. \citet{dwyer2006} tratan también el caso dinámico, en que el grafo se
+modifica de forma interactiva, pero queda fuera del alcance de este trabajo.
+\end{supuesto}

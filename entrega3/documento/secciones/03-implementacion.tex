@@ -1,0 +1,131 @@
+% ==================================================================
+%  Implementación computacional
+%  Rúbrica 2.3: variables y parámetros, objetivo, restricciones,
+%  gradientes y hessianas, configuración y ejecución, punto inicial,
+%  tolerancias y parada; lenguaje, bibliotecas y herramientas; código
+%  organizado, documentado y reproducible.
+% ==================================================================
+\section{Implementación computacional}\label{sec:implementacion}
+
+\subsection{Herramientas}
+
+Todo está escrito en Python~3.14.10, con NumPy~2.5.5 \citep{harris2020} para
+el álgebra lineal, SciPy~1.18.1 \citep{virtanen2020} para los multiplicadores
+y el espacio nulo, NetworkX~3.7 \citep{hagberg2008} para los caminos del grafo
+y Matplotlib~3.11.2 \citep{hunter2007} para figuras y animaciones. Las pruebas
+usan pytest~9.2.0. Los dos métodos de optimización (sección~\ref{sec:algoritmo})
+están programados a mano; ninguna biblioteca resuelve (P) ni sus QP.
+
+\subsection{Organización del código}
+
+La lógica está en el paquete \texttt{ipsep/}; un cuaderno
+(\texttt{notebooks/demo.ipynb}) solo importa y muestra. Cada función tiene una
+descripción breve que dice a qué ecuación del documento corresponde, y las
+variables se llaman como en él (\texttt{x}, \texttt{y}, \texttt{A},
+\texttt{b\_x}, \texttt{lam}, \texttt{mu\_inf}, \dots). La
+tabla~\ref{tab:codigo} ubica cada elemento que pide la rúbrica.
+
+\begin{table}[ht]
+  \centering
+  \caption{Dónde está cada elemento de la implementación.}
+  \label{tab:codigo}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}
+      >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Elemento & Archivo y función & Qué hace \\
+    \midrule
+    Variables y parámetros & \texttt{instancias.py}, \texttt{crear\_instancia}
+      & Lee el grafo de \texttt{datos/*.csv}; los nodos se numeran en orden
+        alfabético y $\vect{x},\vect{y}$ son vectores de $\R^n$. Calcula
+        $\delta_{ij}$ (caminos más cortos sin dirección), $d_{ij}$, $w_{ij}$,
+        $\ell(v)$, $k$, $D$ y $W=H$. \texttt{verificar\_supuestos} comprueba
+        que $G$ sea acíclico y conexo y que $H\ge k\,g$. \\
+    Objetivo & \texttt{estres.py}, \texttt{sigma}
+      & Evalúa~\eqref{eq:P-obj} sobre los pares $i<j$, sin bucles. \\
+    Restricciones & \texttt{qp.py}, \texttt{restricciones\_y};
+      \texttt{kkt.py}, \texttt{restricciones\_P}
+      & Eje $y$: matriz $C$ y vector $\vect{c}$ con $C\vect{y}\le\vect{c}$
+        ($m$ aristas, $n$ pisos, $n$ techos). Eje $x$: el recorte a $[0,W]$.
+        Para verificar, las $m+4n$ restricciones de (P) en una sola matriz. \\
+    Gradientes y hessianas & \texttt{estres.py}, \texttt{matriz\_A},
+      \texttt{matriz\_B}, \texttt{gradiente}, \texttt{hessiana\_numerica}
+      & $A$ y $B^k$ según~\eqref{eq:Ab}, con $B^k_{ij}=0$ si los nodos
+        coinciden. Gradiente analítico~\eqref{eq:grad-sigma}. Hessiana de
+        $\sigma$ por diferencias centrales del gradiente. \\
+    Algoritmo & \texttt{qp.py}, \texttt{qp\_eje\_x}, \texttt{qp\_eje\_y};
+      \texttt{mayorizacion.py}, \texttt{resolver}
+      & Los dos QP y el bucle externo de la figura~\ref{fig:flujo}. Guarda
+        por iteración $\sigma$, iteraciones internas, activas, tiempo y
+        posiciones. \\
+    Punto inicial & \texttt{mayorizacion.py}, \texttt{punto\_inicial}
+      & Dibujo por pisos~\eqref{eq:punto-inicial}. \\
+    Verificación & \texttt{kkt.py}, \texttt{verificar}
+      & Factibilidad, activas, multiplicadores, LICQ y segundo orden
+        (sección~\ref{sec:verificacion}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Gradiente y hessiana.} El algoritmo solo usa la matriz $A$, que se
+calcula una vez. El gradiente de $\sigma$ se calcula con las mismas matrices,
+\begin{equation}\label{eq:grad-sigma}
+  \nabla_{\vect{x}}\sigma=2\bigl(A-B(\vect{x},\vect{y})\bigr)\vect{x},\qquad
+  \nabla_{\vect{y}}\sigma=2\bigl(A-B(\vect{x},\vect{y})\bigr)\vect{y},
+\end{equation}
+y, junto con la hessiana numérica (paso $h=10^{-6}$, simetrizada), solo se
+usa en la verificación. Una prueba compara~\eqref{eq:grad-sigma} con
+diferencias finitas.
+
+\subsection{Punto inicial}
+
+Se parte del dibujo por pisos de la segunda entrega:
+\begin{equation}\label{eq:punto-inicial}
+  y_v^0=g\,\ell(v)+\frac{H-k\,g}{2},\qquad
+  x_v^0=W\,\frac{j+1}{c+1},
+\end{equation}
+donde $\ell(v)$ es el número de aristas del camino dirigido más largo que
+sale de $v$, y $v$ es el $j$-ésimo ($j=0,\dots,c-1$, en orden alfabético) de
+los $c$ nodos de su piso. Se eligió porque es factible por construcción: cada
+arista baja al menos un piso de altura $g$, y el dibujo queda centrado en el
+lienzo. Además, ningún par de nodos coincide, así que $B^0$ está bien
+definida, y no depende del azar. El efecto de cambiarlo se estudia en la
+sección~\ref{sec:analisis}.
+
+\subsection{Tolerancias, parada y ejecución}
+
+Las tolerancias y los criterios de parada del algoritmo son los de la
+tabla~\ref{tab:parametros}; están como constantes al inicio de
+\texttt{qp.py} y \texttt{mayorizacion.py}. Las de la verificación están en
+\texttt{kkt.py}: una restricción es activa si su holgura es $\le10^{-6}$ (del
+orden de la tolerancia externa), y un valor propio se toma como cero si su
+valor absoluto es $\le10^{-6}$.
+
+Para reproducir todo, desde la carpeta \texttt{codigo/}:
+\begin{center}
+  \small
+  \begin{tabular}{@{}l@{}}
+    \texttt{python -m venv .venv \&\& source .venv/bin/activate}\\
+    \texttt{pip install -r requirements.txt}\\
+    \texttt{python scripts/correr\_todo.py}
+  \end{tabular}
+\end{center}
+El último comando genera, en unos 30~s, todas las figuras, animaciones y
+tablas de este documento en \texttt{resultados/}; las tablas entran al
+documento desde esos archivos, sin copiarlas a mano. El archivo
+\texttt{requirements.txt} fija las versiones y \texttt{README.md} explica los
+pasos. El grafo de \texttt{jupyter-server} lo genera
+\texttt{datos/generar\_dependencias.py} desde los metadatos de los paquetes
+instalados, y queda guardado en \texttt{datos/}. Los arranques aleatorios
+usan la semilla 2026. Los tiempos se miden con \texttt{time.perf\_counter},
+sin contar las gráficas, en un procesador Intel Core Ultra~9 275HX.
+
+\paragraph{Pruebas.} La carpeta \texttt{tests/} tiene 52 pruebas, todas
+aprobadas: el gradiente contra diferencias finitas; $A$ simétrica con filas
+que suman cero; cada QP da una solución factible que cumple sus condiciones
+KKT; el estrés no aumenta entre iteraciones; el dibujo final es factible;
+las instancias cumplen los supuestos; y las tablas del cuaderno se
+convierten sin perder columnas. Como control, en la receta cada QP del
+eje $y$ se resuelve también con \texttt{scipy.optimize.minimize} (método
+SLSQP, un método SQP) y se comprueba que el valor óptimo coincida (diferencia
+relativa $\le10^{-6}$).

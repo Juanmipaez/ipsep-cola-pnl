@@ -1,0 +1,37 @@
+% Figura del modelo (sección 7). Compilar: xelatex modelo.tex
+\documentclass[border=2pt]{standalone}
+\usepackage{unicode-math}
+\setmainfont{STIXTwoText}[Path=../tipografia/, Extension=.ttf,
+  UprightFont=*-Regular, ItalicFont=*-Italic, BoldFont=*-Bold, BoldItalicFont=*-BoldItalic]
+\setmathfont{STIXTwoMath-Regular.ttf}[Path=../tipografia/]
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{acento}{HTML}{1B3A6B}
+\definecolor{fondo}{HTML}{F3F5F9}
+\begin{document}
+\begin{tikzpicture}[
+  nodo/.style={circle,draw=acento,fill=white,thick,minimum size=6mm,inner sep=0pt,font=\small},
+  arista/.style={-{Stealth[length=2.6mm]},thick,acento},
+  cota/.style={{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]},gray}]
+  % lienzo
+  \fill[fondo] (0,0) rectangle (6,3.6);
+  \draw[gray,thin] (0,0) rectangle (6,3.6);
+  % ejes
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (6.6,0) node[right] {$x$};
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (0,4.2) node[above] {$y$};
+  \node[below left] at (0,0) {$0$};
+  \node[below] at (6,0) {$W$};
+  \node[left]  at (0,3.6) {$H$};
+  % nodos por niveles
+  \node[nodo] (a) at (3.0,3.0) {1};
+  \node[nodo] (b) at (1.6,1.8) {2};
+  \node[nodo] (c) at (4.4,1.8) {3};
+  \node[nodo] (d) at (2.2,0.6) {4};
+  \node[nodo] (e) at (5.0,0.6) {5};
+  \foreach \u/\v in {a/b,a/c,b/d,c/d,c/e} \draw[arista] (\u) -- (\v);
+  % desnivel g de la arista (2,4)
+  \draw[gray,dashed] (b.west) -- ++(-0.9,0) coordinate (b0);
+  \draw[gray,dashed] (d.west) -- ++(-1.5,0) coordinate (d0);
+  \draw[cota] ($(b0)+(0.5,0)$) -- node[left,black] {$\ge g$} ($(b0)+(0.5,-1.2)$);
+\end{tikzpicture}
+\end{document}

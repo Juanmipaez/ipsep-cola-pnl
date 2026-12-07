@@ -1,0 +1,13 @@
+# Receta de arepas con queso: arista u -> v, u queda arriba de v.
+# 10 nodos, 10 aristas; camino dirigido más largo k = 5.
+u,v
+harina,masa
+agua,masa
+sal,masa
+mantequilla,masa
+masa,bolitas
+bolitas,asar
+mantequilla,asar
+asar,rellenar
+queso,rellenar
+rellenar,servir

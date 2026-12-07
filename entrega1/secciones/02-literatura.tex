@@ -1,0 +1,67 @@
+% ==================================================================
+%  Revisión de literatura
+%  Estructura (sigue el "Related Work" de dwyer2006):
+%   1. El estrés como modelo del dibujo.
+%   2. Penalizar vs. imponer restricciones.
+%   3. IPSep-CoLa y trabajo posterior.
+%   Tabla: trabajo / aporte / qué se toma.
+% ==================================================================
+\section{Revisión de literatura}\label{sec:literatura}
+
+\paragraph{El estrés como modelo del dibujo.} \citet{kamada1989} plantearon
+el dibujo de un grafo como la minimización de una energía: cada par de nodos
+se une con un resorte cuya longitud ideal es su distancia en el grafo.
+\citet{gansner2004} observaron que esa energía es el \emph{estrés} del
+escalamiento multidimensional (MDS), una técnica de estadística que ubica
+puntos en el plano a partir de las distancias entre ellos, con pesos
+$w_{ij}=d_{ij}^{-2}$, y propusieron minimizarlo por \emph{mayorización}: en
+cada iteración, el estrés se reemplaza por una función cuadrática más sencilla
+que queda por encima de él y lo toca en el punto actual. Minimizar esa
+cuadrática es fácil y nunca aumenta el estrés, una ventaja frente al descenso
+del gradiente.
+
+\paragraph{Penalizar o imponer restricciones.} Para que el dibujo cumpla
+condiciones, muchos trabajos las \emph{penalizaban}. Así, el método puede preferir incumplir un
+poco a cambio de menos estrés, y no hay garantía de que las condiciones se
+cumplan \citep{dwyer2006}. \citet{he1998} fueron los primeros en
+\emph{imponerlas} como restricciones lineales estrictas sobre la energía de Kamada y Kawai,
+aunque solo en ejemplos pequeños \citep{dwyer2006}.
+
+\paragraph{IPSep-CoLa.} \citet{dwyer2006qp} llevaron las restricciones a la
+mayorización para que, en un grafo dirigido, las aristas apunten hacia
+abajo. \citet{dwyer2006} generalizaron la idea a las \emph{restricciones de
+separación} $u+g\le v$, que obligan a que una coordenada $v$ quede al menos
+$g$ unidades más allá que otra coordenada $u$, y que expresan además contención en una región,
+alineación y no superposición. Ese es el modelo que se formula aquí.
+Trabajos posteriores minimizan el mismo estrés con otros métodos y muestran
+que el resultado depende del punto inicial \citep{zheng2019}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Trabajos revisados y su papel en la formulación.}
+  \label{tab:literatura}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}l
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Trabajo & Aporte & Qué se toma \\
+    \midrule
+    \citet{kamada1989} & Dibujo como energía de resortes
+      & $d_{ij}$ a partir de la distancia en el grafo (sec.~\ref{sec:parametros}) \\
+    \citet{gansner2004} & Estrés y mayorización
+      & $\sigma$ con $w_{ij}=d_{ij}^{-2}$ (sec.~\ref{sec:objetivo}) \\
+    \citet{deleeuw1984,deleeuw1988} & Teoría del estrés en MDS
+      & Diferenciabilidad y convergencia (sec.~\ref{sec:propiedades}) \\
+    \citet{he1998} & Primeras restricciones estrictas
+      & Restricciones duras en vez de penalización \\
+    \citet{dwyer2006qp} & Aristas dirigidas hacia abajo
+      & Restricción $y_v+g\le y_u$ (sec.~\ref{sec:restricciones}) \\
+    \citet{dwyer2006} & IPSep-CoLa
+      & El modelo (P) \\
+    \citet{zheng2019} & Otro método para el estrés
+      & Evidencia de mínimos locales (sec.~\ref{sec:propiedades}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

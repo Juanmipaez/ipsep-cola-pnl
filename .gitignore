@@ -1,0 +1,24 @@
+# Entorno y cachés de Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Auxiliares de LaTeX (los PDF finales van junto a cada main.tex)
+build/
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Video (va enlazado en el README, no en el repositorio)
+*.mp4
+*.mov
+
+# Sistema
+.DS_Store

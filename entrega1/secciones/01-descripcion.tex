@@ -1,0 +1,53 @@
+% ==================================================================
+%  Descripción del problema
+%  Rúbrica: problema, contexto, importancia, decisiones, qué se optimiza.
+% ==================================================================
+\section{Descripción del problema}\label{sec:descripcion}
+
+\begin{wrapfigure}{r}{0.40\linewidth}
+  \vspace{-1.2em}
+  \centering
+  \includegraphics[width=\linewidth]{metro}
+  \captionsetup{justification=raggedright,singlelinecheck=false}
+  \caption{Mapa esquemático del Metro de Medellín. Fuente: Metro de
+    Medellín (\href{https://www.metrodemedellin.gov.co}{metrodemedellin.gov.co}).}
+  \label{fig:metro}
+  \vspace{-1em}
+\end{wrapfigure}
+
+\paragraph{Contexto.} Muchas situaciones se describen como una red: las
+materias de una carrera y sus prerrequisitos, las dependencias entre módulos
+de un programa o las interacciones que estudian la biología y la
+criminalística \citep{dwyer2006}. Una red se modela como un grafo $G=(V,E)$:
+un conjunto de nodos $V$ (por ejemplo, las materias) y de aristas $E$ (los
+pares conectados). El grafo solo dice quién está conectado con quién, no dónde
+ubicar cada nodo en una hoja. \emph{Dibujarlo} consiste en asignar a cada nodo
+una posición en el plano.
+
+\paragraph{Qué es un buen dibujo.} Un dibujo es bueno cuando la distancia en
+el papel refleja la distancia en el grafo, es decir, el número de aristas del
+camino más corto. El mapa del metro (figura~\ref{fig:metro}) lo hace: ignora
+los kilómetros reales y deja las estaciones casi equiespaciadas. El
+\emph{estrés} mide qué tanto se aparta un dibujo de ese ideal
+\citep{gansner2004}; el mapa del metro es un dibujo de poco estrés.
+
+\paragraph{Problema.} Minimizar solo el estrés no basta: las aplicaciones
+imponen requisitos al dibujo, como que las flechas de un grafo dirigido
+apunten hacia abajo o que el dibujo quepa en una página
+\citep{dwyer2006qp,dwyer2006}. Las técnicas anteriores manejaban cada tipo de
+requisito por separado \citep{dwyer2006}. IPSep-CoLa (\emph{Incremental
+Procedure for Separation Constraint Layout}) los trata todos igual: minimiza
+el estrés sujeto a restricciones de una misma forma sencilla. El problema es,
+entonces, encontrar el dibujo de menor estrés entre los que cumplen los
+requisitos.
+
+\paragraph{Importancia.} Un grafo de cinco nodos se dibuja a mano; uno de
+cientos, no, y un dibujo desordenado esconde la estructura que se quería
+mostrar. Por eso se necesita un método automático que produzca dibujos
+legibles y que, además, respeten lo que la aplicación exige.
+
+\paragraph{Decisión y objetivo.} Se decide la posición $(x_i,y_i)$ de cada
+nodo $i\in V$, y se busca minimizar el estrés sujeto a dos familias de
+requisitos: que todas las aristas apunten hacia abajo y que el dibujo quepa en
+un lienzo rectangular. Es el problema de IPSep-CoLa restringido a esas dos
+familias.

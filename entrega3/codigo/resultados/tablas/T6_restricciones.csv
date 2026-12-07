@@ -1,0 +1,7 @@
+instancia,variante,sigma,aristas_hacia_arriba,aristas_sep_menor_g,activas_aristas,activas_paredes,activas_piso_techo,licq,topes_x,iter_externas
+receta,sin restricciones,0.9291189905824038,2,4,,,,,,
+receta,lienzo holgado,8.04532712516035,0,0,9,0,0,True,0,27
+receta,lienzo ajustado,8.045328410950056,0,0,9,0,5,False,0,26
+jupyter-server,sin restricciones,88.5193854080135,37,31,,,,,,
+jupyter-server,lienzo holgado,313.85945079116925,0,0,41,0,0,False,0,75
+jupyter-server,lienzo ajustado,314.8085659914256,0,0,39,3,3,False,4,56

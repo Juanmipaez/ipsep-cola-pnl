@@ -1,0 +1,51 @@
+% ==================================================================
+%  Conjunto factible
+%  Lo que exige la rúbrica:
+%   - Omega = { x : g(x) <= 0, h(x) = 0, l <= x <= u }.
+%   - Qué representa en el problema real.
+%   - ¿Vacío o no? ¿Acotado? ¿Convexo?
+%   - ¿Hay restricciones que generen regiones no convexas? (observación sobre no superposición).
+% ==================================================================
+\section{Conjunto factible}\label{sec:factible}
+
+El conjunto factible del modelo es:
+\begin{equation}\label{eq:omega}
+  \Omega=\bigl\{(\vect{x},\vect{y})\in\R^{2n}:\
+    y_v-y_u+g\le0\ \ \forall\,(u,v)\in E,\ \
+    0\le x_i\le W,\ 0\le y_i\le H\ \ \forall\,i\in V\bigr\}.
+\end{equation}
+En el problema real, $\Omega$ es el conjunto
+de todos los dibujos admisibles: aquellos en que cada arista apunta hacia abajo
+con un desnivel de al menos $g$ y todos los nodos están dentro del lienzo. La figura~\ref{fig:modelo} muestra uno de
+ellos.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.45\linewidth]{modelo}
+  \caption{Un dibujo factible de un grafo dirigido de cinco nodos: cada arista
+    baja al menos $g$ y todos los nodos están dentro del lienzo
+    $[0,W]\times[0,H]$.}
+  \label{fig:modelo}
+\end{figure}
+
+\paragraph{Convexidad.} Cada restricción es lineal, así que los puntos que la
+cumplen forman un \emph{semiespacio}: todo lo que queda a un lado de un
+hiperplano (en el plano, a un lado de una recta), que es un conjunto convexo y
+cerrado. $\Omega$ es la intersección de esos $m+4n$ semiespacios (un
+\emph{poliedro}), luego también es convexo y cerrado.
+
+\paragraph{Acotamiento.} Por las cotas, $\Omega\subseteq[0,W]^n\times[0,H]^n$,
+luego $\Omega$ es acotado. Al ser cerrado y acotado en $\R^{2n}$, es compacto.
+
+\paragraph{No vacuidad.} Basta exhibir un dibujo factible, acomodando los
+nodos por pisos de altura $g$. Sea $\ell(v)$ el número de aristas del camino
+dirigido más largo que sale de $v$ ($\ell(v)=0$ si de $v$ no sale ninguna
+flecha), y $k$ el máximo de los $\ell(v)$. Se ubica cada nodo en $x_v=W/2$,
+$y_v=g\,\ell(v)$. Si $(u,v)\in E$, toda cadena que sale de $v$ se alarga
+anteponiendo $u$, luego $\ell(u)\ge\ell(v)+1$ y la arista baja al menos $g$.
+El nodo más alto queda a altura $k\,g$, así que $\Omega\neq\emptyset$ si
+$H\ge k\,g$. Si $H<k\,g$, la cadena de $k$ flechas debe bajar al menos $k\,g$
+en total y no cabe: $\Omega=\emptyset$.
+
+\paragraph{Regiones no convexas.} Ninguna restricción de (P) genera regiones
+no convexas, porque todas son lineales.

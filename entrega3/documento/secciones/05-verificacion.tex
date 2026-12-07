@@ -1,0 +1,113 @@
+% ==================================================================
+%  Verificación y análisis de la solución
+%  Rúbrica 2.5: factibilidad, KKT, multiplicadores y activas,
+%  convergencia y parada, relación con la teoría, local o global,
+%  limitaciones y errores numéricos.
+% ==================================================================
+\section{Verificación y análisis de la solución}\label{sec:verificacion}
+
+Se verifica (P), no los QP, con el gradiente analítico~\eqref{eq:grad-sigma}
+y las tolerancias de la sección~\ref{sec:implementacion}
+(tabla~\ref{tab:kkt}).
+
+\begin{table}[ht]
+  \centering
+  \footnotesize
+  \begin{minipage}[t]{0.555\linewidth}
+    \centering
+    \caption{Verificación KKT en el dibujo final.}
+    \label{tab:kkt}
+    \setlength{\tabcolsep}{2pt}
+    \input{../codigo/resultados/tablas/T4_kkt.tex}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.445\linewidth}
+    \centering
+    \caption{Multiplicadores de la receta.}
+    \label{tab:multiplicadores}
+    \setlength{\tabcolsep}{2pt}
+    \input{../codigo/resultados/tablas/T5_multiplicadores_receta.tex}
+  \end{minipage}
+\end{table}
+
+\paragraph{Factibilidad y KKT.} El dibujo final es factible
+(sección~\ref{sec:resultados}). Con la convención de
+signos de la segunda entrega (restricciones de la forma $\le0$ y
+multiplicadores $\ge0$) y $\vect{z}=(\vect{x},\vect{y})$, los multiplicadores
+de las inactivas son cero y los de las activas se calculan con NNLS:
+\begin{equation}\label{eq:residuo}
+  \vect{\lambda}_{\text{act}}=\arg\min_{\vect{\lambda}\ge0}
+  \norm{J_{\text{act}}^{\top}\vect{\lambda}+\nabla\sigma}_2,
+  \qquad
+  \vect{r}=\nabla\sigma(\vect{z})+J_{\text{act}}^{\top}\vect{\lambda}_{\text{act}},
+\end{equation}
+con $J_{\text{act}}$ los gradientes de las activas por filas. Así,
+$\vect{\lambda}\ge0$ y la complementariedad se cumplen por construcción, y
+queda por comprobar la estacionariedad: el \emph{residuo de estacionariedad}
+es $\norm{\vect{r}}_\infty$, y el relativo,
+$\norm{\vect{r}}_\infty/\norm{\nabla\sigma}_\infty$. El residuo relativo final
+es $1.0\times10^{-3}$ (receta) y $2.6\times10^{-4}$
+(\texttt{jupyter-server}): el gradiente del estrés queda compensado por las
+activas salvo un error que fija la tolerancia externa
+(tabla~\ref{tab:tolerancias}). Como ningún par de
+nodos coincide (distancia mínima $0.583$ y $0.041$), $\sigma$ es diferenciable
+y, con restricciones lineales, las condiciones KKT son necesarias
+\citep[lema~12.7]{nocedal2006}: la verificación tiene sentido.
+
+\paragraph{Multiplicadores y activas.} Solo hay aristas activas; paredes,
+piso y techo quedan holgados, así que todos los $\mu_i^\pm$ y $\nu_i^\pm$ son
+cero. En la \textbf{receta} se cumple LICQ (9 activas, rango 9) y los
+multiplicadores son únicos: las 9 activas tienen $\lambda_{uv}>0$ y la
+holgada, \emph{mantequilla}$\to$\emph{asar}, tiene $\lambda_{uv}=0$
+(tabla~\ref{tab:multiplicadores}). Un multiplicador indica cuánto empuja el
+objetivo contra su restricción \citep[sec.~12.8]{nocedal2006}: los mayores,
+cerca de $5.8$, están en la cadena
+\emph{mantequilla}$\to$\emph{masa}$\to$\emph{bolitas}$\to$\emph{asar}, donde
+más bajaría el estrés si se permitiera una separación menor que $g$. En
+\texttt{jupyter-server} \textbf{LICQ falla} (41 activas, rango 40) y, como se
+anticipó en la segunda entrega, los multiplicadores pueden no ser únicos:
+NNLS da uno de los vectores posibles, con multiplicador $0$ en alguna activa,
+así que sus valores individuales no se interpretan.
+
+\paragraph{Convergencia.} Las dos corridas pararon por la tolerancia de
+disminución relativa (tabla~\ref{tab:resultados}) y el estrés no aumentó en
+ninguna iteración, como garantiza~\eqref{eq:descenso}. Como ese criterio
+mide cuánto baja $\sigma$ y no la estacionariedad, y la mayorización
+converge lento \citep{deleeuw1988}, el residuo~\eqref{eq:residuo} se
+verifica aparte: baja en conjunto con el estrés, salvo el tramo lento de
+\texttt{jupyter-server} descrito en la sección~\ref{sec:resultados}
+(figura~\ref{fig:convergencia}).
+
+\paragraph{¿Mínimo local o global?} Como las restricciones son lineales, la
+hessiana del lagrangiano es $\nabla^2\sigma$; se proyecta sobre el espacio
+nulo $Z$ de las activas con multiplicador positivo, que contiene al cono
+crítico. Ningún valor propio de $Z^{\top}\nabla^2\sigma Z$ es negativo más
+allá de la tolerancia (el menor, del orden de $-10^{-9}$, cuenta como cero),
+como exige un mínimo local \citep[teo.~12.5, enunciado con
+LICQ]{nocedal2006}. Pero hay
+\textbf{dos} valores propios nulos: trasladar todo el dibujo en horizontal o
+en vertical es factible, porque paredes, piso y techo están inactivos, y no
+cambia $\sigma$. Por eso la condición suficiente
+\citep[teo.~12.6]{nocedal2006} no se cumple: el mínimo no es aislado, como se
+anticipó en la primera entrega. La solución es un candidato a mínimo local,
+sin argumentos para considerarla global: $\sigma$ no es convexa y puede tener
+varios mínimos locales \citep{zheng2019}; la sección~\ref{sec:analisis}
+muestra que otros puntos iniciales llegan a un estrés menor.
+
+\paragraph{Limitaciones y fuentes de error numérico.}
+\begin{itemize}
+  \item La \textbf{tolerancia externa} fija el tamaño del residuo final; es
+    la principal fuente de error.
+  \item La \textbf{hessiana} es aproximada (diferencias centrales); por eso un
+    valor propio con $|\cdot|\le10^{-6}$ se toma como cero, y la holgura
+    $\le10^{-6}$ que define las activas decide qué multiplicadores se
+    calculan.
+  \item \textbf{Tope del eje $x$.} Con el lienzo ajustado
+    (sección~\ref{sec:analisis}), en \texttt{jupyter-server} el QP del eje
+    $x$ llega a su tope de 1000 iteraciones en 4 iteraciones externas: con
+    una pared activa, la proyección del gradiente converge despacio. Ese QP
+    queda resuelto de forma aproximada, aunque $\sigma$ sigue bajando y el
+    bucle externo converge. En el lienzo holgado no ocurre.
+  \item \textbf{Nodos cercanos.} El modelo no impide que se acerquen; cerca
+    de nodos coincidentes $\sigma$ deja de ser diferenciable y los términos
+    de $B^k$ crecen.
+\end{itemize}

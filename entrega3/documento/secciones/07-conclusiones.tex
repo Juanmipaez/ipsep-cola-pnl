@@ -1,0 +1,56 @@
+% ==================================================================
+%  Conclusiones
+%  Rúbrica 2.7.
+% ==================================================================
+\section{Conclusiones}\label{sec:conclusiones}
+
+\paragraph{¿Se resolvió el problema?} Sí, en el sentido local. Las dos
+instancias convergieron por la tolerancia de disminución relativa, en menos de
+0.2~s, con un dibujo factible y un residuo de estacionariedad pequeño, que fija la
+tolerancia externa (secciones~\ref{sec:resultados}
+y~\ref{sec:verificacion}). La solución es un candidato a mínimo local, no
+necesariamente global.
+
+\paragraph{¿Qué tan adecuada fue la formulación?} Las restricciones de (P)
+cumplen su papel: sin ellas el orden vertical se pierde, y con ellas todas
+las aristas apuntan hacia abajo, a cambio de un estrés mayor
+(tabla~\ref{tab:restricciones}). Su límite es lo que el modelo no incluye:
+nada impide que dos nodos se acerquen, y de ahí el nudo del centro en
+\texttt{jupyter-server} (figura~\ref{fig:jupyter}).
+
+\paragraph{¿Por qué fue apropiado el algoritmo?} La mayorización cambia un
+problema no convexo por QP convexos que se resuelven hasta su óptimo, con
+estrés que nunca aumenta e iterados siempre factibles~\eqref{eq:descenso}.
+Cada eje usa el método del curso que mejor le encaja: la proyección del
+gradiente para las cotas del eje $x$ y el conjunto activo, que además da los
+multiplicadores, para las aristas del eje $y$ (sección~\ref{sec:algoritmo}).
+
+\paragraph{¿Qué se concluye de la solución?} En la receta, el dibujo final
+se lee como el orden de preparación, con casi todas las aristas activas
+(figura~\ref{fig:receta}). En las dos instancias el mínimo no es aislado,
+porque trasladar el dibujo no cambia $\sigma$, y depende del punto inicial:
+en \texttt{jupyter-server}, 29 de 30 arranques aleatorios llegan a un estrés
+menor (sección~\ref{sec:analisis}).
+
+\paragraph{¿Cuáles fueron las principales dificultades?}
+\begin{itemize}
+  \item \textbf{No convexidad:} hay muchos mínimos locales y el algoritmo no
+    garantiza el global (tabla~\ref{tab:arranques}).
+  \item \textbf{Parada externa:} mide cuánto baja $\sigma$, no la
+    estacionariedad, así que el residuo final lo fija la tolerancia
+    (tabla~\ref{tab:tolerancias}).
+  \item \textbf{LICQ falla} en \texttt{jupyter-server} y con el lienzo
+    ajustado: los multiplicadores pueden no ser únicos y no se interpretan
+    uno por uno.
+  \item \textbf{Lienzo ajustado y nodos cercanos:} con una pared activa, el
+    QP del eje $x$ llega a su tope de iteraciones, y cerca de nodos
+    coincidentes $\sigma$ deja de ser diferenciable
+    (sección~\ref{sec:verificacion}).
+\end{itemize}
+
+\paragraph{¿Qué mejoras o extensiones podrían hacerse?} La principal es
+impedir la superposición de nodos, que en este trabajo se excluyó porque los
+nodos se tratan como puntos. Es una restricción disyuntiva (un nodo a la
+izquierda de otro \emph{o} encima de él), que vuelve no convexo el conjunto
+factible. El cambio está localizado: se agregan esas restricciones y se
+rehace el análisis de $\Omega$.

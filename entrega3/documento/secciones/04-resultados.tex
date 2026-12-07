@@ -1,0 +1,114 @@
+% ==================================================================
+%  Resultados
+%  Rúbrica 2.4: variables, objetivo, estado de terminación, iteraciones
+%  y evaluaciones, tiempo, cumplimiento de restricciones, evolución.
+% ==================================================================
+\section{Resultados}\label{sec:resultados}
+
+Las dos instancias se resolvieron con el lienzo holgado, $g=L$ y el punto
+inicial~\eqref{eq:punto-inicial}. La tabla~\ref{tab:resultados} resume cada
+corrida.
+
+\begin{table}[ht]
+  \centering
+  \caption{Resultados: estrés inicial y final, iteraciones (las internas
+    son totales), tiempo y estado de terminación.}
+  \label{tab:resultados}
+  \small\setlength{\tabcolsep}{4pt}
+  \input{../codigo/resultados/tablas/T2_resultados.tex}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Función objetivo.} El estrés baja de $32.427$ a $8.045$ en la
+    receta (un 75\,\%) y de $3632.439$ a $313.859$ en
+    \texttt{jupyter-server} (un 91\,\%).
+  \item \textbf{Estado.} Las dos corridas terminan por la tolerancia de
+    disminución relativa (\emph{convergió}), lejos del máximo de 1000
+    iteraciones. Ningún QP llegó a su tope de iteraciones.
+  \item \textbf{Iteraciones y evaluaciones.} Hay una evaluación de $\sigma$
+    por iteración externa, más la de $\sigma^0$: 28 en la receta y 76 en
+    \texttt{jupyter-server}. El algoritmo no evalúa $\nabla\sigma$. El eje
+    $x$ hace muchas más iteraciones internas que el $y$: en la receta, el
+    conjunto activo, que arranca en caliente, resuelve cada QP en una
+    iteración.
+  \item \textbf{Tiempo.} Menos de 0.2~s en ambos casos.
+\end{itemize}
+
+\subsection{Variables de decisión}
+
+\begin{wraptable}{r}{0.36\linewidth}
+  \vspace{-1.2em}
+  \centering
+  \caption{Solución de la receta.}
+  \label{tab:variables}
+  \small
+  \input{../codigo/resultados/tablas/T3_variables_receta.tex}
+  \vspace{-1em}
+\end{wraptable}
+
+La tabla~\ref{tab:variables} da la posición final $(x_i,y_i)$ de los 10
+nodos de la receta. Las 49 posiciones de \texttt{jupyter-server} están en el
+archivo \texttt{posiciones\_jupyter\_server.csv} de
+\texttt{resultados/tablas/}. Los dibujos
+inicial y final de cada instancia están en las
+figuras~\ref{fig:receta} y~\ref{fig:jupyter}.
+
+En la receta, los cuatro ingredientes de la masa quedan en el mismo piso
+($y=7.5$) y cada paso de la preparación queda exactamente un piso ($g=1$)
+más abajo que el anterior, de \emph{masa} a \emph{servir}. El queso queda a
+la altura de \emph{asar}, un piso por encima de \emph{rellenar}. Frente al
+dibujo inicial, los nodos se juntan horizontalmente y las aristas se
+acortan.
+
+En \texttt{jupyter-server}, el dibujo inicial amontona 28 paquetes en el piso
+más bajo. En el final, los paquetes se reparten en alturas distintas y el
+dibujo ocupa menos ancho. El nudo del centro es parte de la solución: el modelo no impide
+que los nodos se acerquen (la distancia mínima entre nodos es 0.041).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.92\linewidth]{F2_receta}
+  \caption{Receta: dibujo inicial y final. En color, las aristas activas
+    ($\lambda_{uv}>0$).}
+  \label{fig:receta}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{F3_jupyter_server}
+  \caption{\texttt{jupyter-server}: dibujo inicial (arriba) y final (abajo),
+    cada uno con su escala. En color, las aristas activas ($\lambda_{uv}>0$).}
+  \label{fig:jupyter}
+\end{figure}
+
+\subsection{Cumplimiento de las restricciones}
+
+La violación máxima de las restricciones de (P) en el dibujo final es $0$ en
+la receta y $1.1\times10^{-12}$ en \texttt{jupyter-server}, es decir, error de
+redondeo. Como todos los iterados son factibles (sección~\ref{sec:algoritmo}),
+la violación es nula durante toda la corrida y no se grafica. Están activas 9
+de las 10 aristas de la receta (la única holgada es
+\emph{mantequilla}$\to$\emph{asar}, que baja tres pisos) y 41 de las 76 de
+\texttt{jupyter-server}. Ninguna pared, ni el piso, ni el techo están activos.
+Los multiplicadores se analizan en la sección~\ref{sec:verificacion}.
+
+\subsection{Evolución del algoritmo}
+
+La figura~\ref{fig:convergencia} muestra, por iteración externa, la brecha
+relativa de estrés $(\sigma^k-\sigma^\ast)/\sigma^\ast$ y el residuo de
+estacionariedad de (P) (definido en la sección~\ref{sec:verificacion}). En la
+receta ambas curvas bajan casi en línea recta en escala logarítmica: es la
+convergencia lineal de la mayorización \citep{deleeuw1988}. En
+\texttt{jupyter-server} hay un tramo lento, entre las iteraciones 30 y 65, en
+el que el estrés casi no baja y el residuo sube un poco; después las dos
+curvas vuelven a caer. Las animaciones de la evolución de los dibujos están en
+\texttt{resultados/animaciones/}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{F4_convergencia}
+  \caption{Convergencia: brecha relativa de estrés (izquierda) y residuo de
+    estacionariedad $\norm{\cdot}_\infty$ de (P) (derecha), en escala
+    logarítmica.}
+  \label{fig:convergencia}
+\end{figure}

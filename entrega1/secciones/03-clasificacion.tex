@@ -1,0 +1,41 @@
+% ==================================================================
+%  Clasificación del problema
+%  Lo que exige la rúbrica:
+%   - Minimización o maximización.
+%   - Con o sin restricciones.
+%   - Continuo, entero, binario o mixto.
+%   - Programación no lineal (dónde está la no linealidad).
+%   - Convexo o no convexo (con argumento).
+%   - Número y tipo de restricciones no lineales.
+%   - TODO justificado matemáticamente (puede remitir a las ecuaciones de las secciones 6-9).
+% ==================================================================
+\section{Clasificación del problema}\label{sec:clasificacion}
+
+Se usa la forma general del curso: $\min_{x\in D}f(x)$ sujeto a $h(x)=0$ y
+$g(x)\le0$, con conjunto factible $\Omega=\{x\in D: h(x)=0,\ g(x)\le0\}$. La
+clasificación remite al modelo (P) de la sección~\ref{sec:modelo}.
+
+\begin{description}
+  \item[Minimización.] Se minimiza el estrés $\sigma$~\eqref{eq:P-obj}, que mide
+    el error entre las distancias dibujadas y las ideales.
+  \item[Con restricciones.] Hay $m+4n$ restricciones de desigualdad,
+    \eqref{eq:P-aristas}--\eqref{eq:P-y}, y ninguna de igualdad.
+  \item[Continuo.] Las $2n$ variables $(\vect{x},\vect{y})$ toman valores en
+    $\R^{2n}$; no hay variables enteras ni binarias.
+  \item[Programación no lineal con restricciones lineales.] Todas las
+    restricciones son lineales, así que toda la no linealidad está en la
+    función objetivo $\sigma$. 
+    Tampoco es un programa 
+    cuadrático: $\sigma$ contiene la norma
+    $\norm{\vect{p}_i-\vect{p}_j}_2=\sqrt{(x_i-x_j)^2+(y_i-y_j)^2}$, que no es
+    un polinomio de grado~2 en las variables.
+  \item[No convexo.] $\Omega$ es convexo
+    (sección~\ref{sec:factible}) y basta revisar $\sigma$, que no es convexa
+    \citep[sec.~5.4]{dwyer2006qp}. Un ejemplo lo
+    muestra\footnote{Ejemplo construido con ayuda de Claude}: dos
+    nodos con la arista $(1,2)$, $L=1$, $g=\tfrac12$, $W=2$, $H=1$ y
+    $\vect{p}_1=(1,\tfrac12)$. Si $\vect{p}_2=(1\pm\tfrac{\sqrt3}{2},\,0)$, los
+    nodos quedan a la distancia ideal $d_{12}=1$ y $\sigma=0$. En el punto medio
+    de esos dos dibujos, $\vect{p}_2=(1,0)$, la distancia es $\tfrac12$ y
+    $\sigma=\tfrac14>\tfrac12(0+0)$, lo que contradice la convexidad.
+\end{description}

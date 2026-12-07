@@ -1,0 +1,11 @@
+u,v,holgura,lambda_uv
+harina,masa,0.0,0.20855364004400093
+agua,masa,0.0,0.885638223967762
+sal,masa,0.0,0.6531074362558067
+mantequilla,masa,0.0,5.786640347449102
+masa,bolitas,0.0,5.813571545146242
+bolitas,asar,0.0,5.7498901353307685
+mantequilla,asar,2.0,0.0
+asar,rellenar,0.0,1.806544367884088
+queso,rellenar,0.0,1.0086759720190108
+rellenar,servir,0.0,0.7115179679454534

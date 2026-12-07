@@ -1,0 +1,225 @@
+% ==================================================================
+%  Selección y justificación de algoritmos
+%  Rúbrica 2.3: para cada algoritmo viable: por qué sirve, qué requiere,
+%  qué información usa, ventajas y limitaciones, dificultades.
+%  Al final: selección justificada para la Entrega 3.
+% ==================================================================
+\section{Selección y justificación de algoritmos}\label{sec:algoritmos}
+
+\subsection{Características que orientan la elección}
+
+La tabla~\ref{tab:caracteristicas} resume lo establecido en las
+secciones~\ref{sec:formulacion} y~\ref{sec:kkt}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Características de (P) y su efecto en la elección del algoritmo.}
+  \label{tab:caracteristicas}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Característica & En (P) & Consecuencia \\
+    \midrule
+    Convexidad & $\sigma$ no convexa; $\Omega$ convexo
+      & Solo se garantizan óptimos locales \\
+    Diferenciabilidad & Falla si dos nodos coinciden
+      & Partir de un dibujo con nodos en posiciones distintas \\
+    Restricciones & $m+4n$, todas lineales
+      & Mantener la factibilidad es barato \\
+    Derivadas & Gradiente explícito~\eqref{eq:gradiente}
+      & No hace falta aproximarlo \\
+    Punto inicial factible & Fácil de construir (dibujo por pisos)
+      & No se necesita una fase previa de factibilidad \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+El dibujo por pisos es el de la primera entrega: cada nodo $v$ se ubica a la
+altura $y_v=g\,\ell(v)$, donde $\ell(v)$ es el número de aristas del camino
+dirigido más largo que sale de $v$. Repartiendo a lo ancho los nodos de cada
+piso, ningún par coincide.
+
+\subsection{Algoritmos considerados}
+
+Hay dos caminos: resolver la sucesión de subproblemas cuadráticos de la
+mayorización (algoritmos A, B y C, que se diferencian en cómo resuelven cada
+subproblema) o aplicar un método de PNL directamente a (P) (algoritmo D).
+
+\paragraph{A. Mayorización con proyección del gradiente.} Es el método de
+\citet{dwyer2006}. En cada iteración se da un paso en la dirección contraria
+al gradiente y el punto obtenido se \emph{proyecta}, es decir, se reemplaza
+por el punto factible más cercano \citep[sec.~16.7]{nocedal2006}.
+\begin{description}
+  \item[Por qué sirve.] Los subproblemas \eqref{eq:QPx}--\eqref{eq:QPy} son
+    cuadráticos convexos y sus restricciones son muy simples, así que
+    proyectar es barato.
+  \item[Qué requiere.] Un objetivo cuadrático convexo ($A$ es semidefinida
+    positiva) y poder proyectar sobre el conjunto factible.
+  \item[Información.] El gradiente del subproblema,
+    $A\vect{x}-\vect{b}^k_x$, y la matriz $A$ para el tamaño de paso
+    \citep{dwyer2006}. No usa la hessiana de $\sigma$.
+  \item[Ventajas.] El estrés nunca aumenta y todos los dibujos son factibles
+    (sección~\ref{sec:formulacion}). Cada subproblema arranca desde la solución
+    del anterior, que suele estar cerca. \citet{dwyer2006} reportan que, en sus
+    pruebas, fue normalmente al menos 10 veces más rápido que un resolvedor
+    comercial genérico.
+  \item[Limitaciones.] Llega a un óptimo local que depende del dibujo
+    inicial, y la mayorización converge de forma lineal y lenta
+    \citep{deleeuw1988}.
+  \item[Dificultades.] La proyección. En el eje $x$ es inmediata: cada
+    coordenada se recorta al intervalo $[0,W]$. En el eje $y$, las
+    restricciones de las aristas relacionan unas variables con otras, y
+    \citet{dwyer2006} necesitan un procedimiento propio, que agrupa los nodos
+    en bloques y es la parte más compleja de su algoritmo.
+\end{description}
+
+\paragraph{B. Mayorización con conjunto activo.} Cada subproblema se resuelve
+con el método de conjunto activo para programas cuadráticos convexos
+\citep[sec.~16.5]{nocedal2006}: se supone qué restricciones quedan activas,
+se resuelve el problema con esas igualdades y se corrige la suposición
+agregando o soltando restricciones. \citet{he1998} usaron este tipo de método
+en el dibujo de grafos.
+\begin{description}
+  \item[Por qué sirve.] Resuelve cualquier programa cuadrático convexo con
+    restricciones lineales, sin procedimientos especiales.
+  \item[Qué requiere.] Un objetivo cuadrático convexo y un punto inicial
+    factible.
+  \item[Información.] $A$, $\vect{b}^k$ y la solución de un sistema lineal por
+    iteración.
+  \item[Ventajas.] Aprovecha un buen punto de partida
+    \citep[p.~485]{nocedal2006}, y los subproblemas consecutivos se parecen
+    \citep{dwyer2006}. Entrega los
+    multiplicadores de las restricciones activas.
+  \item[Limitaciones.] Hace muchas iteraciones si cambian muchas
+    restricciones activas; \citet{dwyer2006} señalan que \citet{he1998} solo
+    lo probaron en grafos de menos de 20 nodos.
+  \item[Dificultades.] Puede ciclar cuando los gradientes de las
+    restricciones activas son dependientes
+    \citep[cap.~16]{nocedal2006}, lo que puede ocurrir en (P)
+    (sección~\ref{sec:kkt}).
+\end{description}
+
+\paragraph{C. Mayorización con punto interior.} Cada subproblema se resuelve
+con un método primal-dual de punto interior
+\citep[sec.~16.6]{nocedal2006}.
+\begin{description}
+  \item[Por qué sirve.] Aplica a cualquier programa cuadrático convexo.
+  \item[Qué requiere.] Un objetivo cuadrático convexo. Las holguras de las
+    restricciones y los multiplicadores se mantienen estrictamente positivos
+    \citep[sec.~16.6]{nocedal2006}.
+  \item[Información.] $A$, $\vect{b}^k$ y la solución de un sistema lineal más
+    grande por iteración (variables y multiplicadores).
+  \item[Ventajas.] Pocas iteraciones; escala mejor a problemas grandes
+    \citep[p.~485]{nocedal2006}.
+  \item[Limitaciones.] Aprovecha poco la solución del subproblema anterior
+    como punto de partida \citep[p.~485]{nocedal2006}; \citet{dwyer2006}
+    señalan lo mismo para los resolvedores comerciales, y el que probaron
+    (Mosek) fue el más lento.
+  \item[Dificultades.] Su eficiencia depende de un buen punto inicial,
+    alejado de la frontera de esa región \citep[pp.~484--485]{nocedal2006}.
+\end{description}
+
+\paragraph{D. Programación cuadrática secuencial (SQP) sobre (P).} Se resuelve
+(P) directamente: en cada iteración se minimiza un modelo cuadrático de
+$\sigma$ sujeto a las restricciones \citep[cap.~18]{nocedal2006}.
+\begin{description}
+  \item[Por qué sirve.] Resuelve (P) sin pasar por la mayorización. Al ser
+    lineales las restricciones, los dibujos se mantienen factibles.
+  \item[Qué requiere.] Que $\sigma$ sea dos veces diferenciable cerca de la
+    solución, es decir, que no coincidan nodos.
+  \item[Información.] El gradiente y la hessiana de $\sigma$, o una
+    aproximación cuasi-Newton de la hessiana.
+  \item[Ventajas.] Convergencia rápida cerca de la solución.
+  \item[Limitaciones.] Esa convergencia rápida se garantiza bajo LICQ y la
+    condición suficiente de segundo orden \citep[sec.~18.1]{nocedal2006},
+    que en (P) pueden fallar. La hessiana tiene tamaño $2n\times2n$.
+  \item[Dificultades.] Como $\sigma$ no es convexa, su hessiana puede no ser
+    definida positiva, y el modelo cuadrático deja de ser convexo. Además, el
+    estrés puede aumentar si no se agrega una búsqueda lineal.
+\end{description}
+
+\paragraph{Métodos descartados.} No se consideran los métodos para problemas
+sin restricciones (descenso del gradiente, Newton, BFGS, Gauss--Newton y
+Levenberg--Marquardt), porque no aplican directamente a (P). Servirían solo para
+obtener un dibujo inicial, como sugieren \citet{dwyer2006} para grafos con
+muchas restricciones.
+
+\newpage
+\subsection{Comparación}
+
+La tabla~\ref{tab:algoritmos} reúne los cuatro algoritmos.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+  \centering
+  \captionof{table}{Comparación de los algoritmos considerados.}
+  \label{tab:algoritmos}
+  \vspace{0.6em}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    & A. Proyección del gradiente & B. Conjunto activo
+      & C. Punto interior & D. SQP \\
+    \midrule
+    Problema que resuelve & Subproblemas & Subproblemas & Subproblemas
+      & (P) directamente \\
+    Información & Gradiente & Gradiente y sistemas lineales
+      & Gradiente y sistemas lineales & Gradiente y hessiana de $\sigma$ \\
+    Dibujos factibles & Sí & Sí & Sí & Sí \\
+    El estrés nunca aumenta & Sí & Sí & Sí & Solo con búsqueda lineal \\
+    Aprovecha el punto anterior & Sí & Sí & Poco & Sí \\
+    Dificultad principal & Proyección en el eje $y$ & Muchas iteraciones;
+      ciclado & Arranque en caliente; lentitud & Hessiana no definida
+      positiva \\
+    \bottomrule
+  \end{tabularx}
+\end{minipage}
+\end{center}
+
+En A, B y C el estrés nunca aumenta porque esa propiedad viene de la
+mayorización~\eqref{eq:descenso}, no del método con que se resuelva cada
+subproblema.
+
+\subsection{Estrategia seleccionada para la tercera entrega}
+
+Se selecciona la \textbf{mayorización del estrés con proyección del
+gradiente} (algoritmo A), la estrategia de \citet{dwyer2006}:
+\begin{enumerate}
+  \item \emph{Dibujo inicial:} el dibujo por pisos, que es factible y no
+    tiene nodos coincidentes.
+  \item \emph{En cada iteración:} se calculan $\vect{b}^k_x$ y $\vect{b}^k_y$
+    con~\eqref{eq:Ab} y se resuelven los subproblemas \eqref{eq:QPx}
+    y~\eqref{eq:QPy}.
+  \item \emph{Parada:} cuando el estrés deja de disminuir de forma
+    apreciable.
+\end{enumerate}
+
+El subproblema en $\vect{x}$~\eqref{eq:QPx} solo tiene cotas y se resuelve con
+proyección del gradiente, donde proyectar es recortar a $[0,W]$. Para el
+subproblema en $\vect{y}$~\eqref{eq:QPy} se usará la proyección de
+\citet{dwyer2006} o, si su implementación resulta demasiado compleja, el
+método de conjunto activo (algoritmo B). Ambos dan un mínimo global del
+subproblema, porque es convexo; cambia el costo de cómputo, que en un grafo
+pequeño o mediano no es determinante.
+
+La elección se justifica por las propiedades del problema:
+\begin{itemize}
+  \item \emph{No convexidad:} la mayorización reemplaza un problema no convexo
+    por una sucesión de problemas convexos, en los que las condiciones KKT
+    son suficientes.
+  \item \emph{Restricciones lineales y simples:} permiten proyectar y mantener
+    todos los dibujos factibles.
+  \item \emph{Derivadas:} solo se necesitan gradientes; se evita la hessiana
+    de $\sigma$, que puede no ser definida positiva.
+  \item \emph{Garantía:} el estrés nunca aumenta de una iteración a la
+    siguiente.
+\end{itemize}
+
+La limitación se mantiene: el método entrega un óptimo local, que depende del
+dibujo inicial. En la tercera entrega se evaluará este efecto.

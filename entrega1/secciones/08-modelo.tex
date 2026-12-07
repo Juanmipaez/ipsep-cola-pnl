@@ -1,0 +1,38 @@
+% ==================================================================
+%  Modelo matemático completo
+%  Lo que exige la rúbrica:
+%   - El problema (P) completo en una sola caja (entorno modelo).
+% ==================================================================
+% Reserva de espacio (lógica de needspace): el título, el párrafo
+% y la caja (P) van juntos a la página siguiente si no caben en la actual.
+\par\penalty-100
+\begingroup\dimen0=18\baselineskip \dimen2=\pagegoal
+\advance\dimen2 by -\pagetotal
+\ifdim\dimen0>\dimen2 \ifdim\dimen2>0pt \vfil\fi\break\fi\endgroup
+\section{Modelo matemático completo}\label{sec:modelo}
+
+Reuniendo la función objetivo~\eqref{eq:estres} y las
+restricciones~\eqref{eq:r-aristas}--\eqref{eq:r-caja}, el problema de
+disposición del grafo $G=(V,E)$ es:
+
+\begin{modelo}
+  \vspace{-0.5em}
+  \begin{align}
+    \min_{(\vect{x},\vect{y})\in\R^{2n}}\quad
+      & \sigma(\vect{x},\vect{y})
+        =\sum_{i<j} w_{ij}\bigl(\norm{\vect{p}_i-\vect{p}_j}_2-d_{ij}\bigr)^2
+        \label{eq:P-obj}\\
+    \text{t.q.}\quad
+      & y_v-y_u+g\le 0, \qquad (u,v)\in E, \label{eq:P-aristas}\\
+      & {-x_i}\le0,\quad x_i-W\le0, \qquad i=1,\dots,n, \label{eq:P-x}\\
+      & {-y_i}\le0,\quad y_i-H\le0, \qquad i=1,\dots,n, \label{eq:P-y}
+  \end{align}
+  con $\vect{p}_i=(x_i,y_i)$, $d_{ij}=L\,\delta_{ij}$ y $w_{ij}=d_{ij}^{-2}$.
+\end{modelo}
+
+El modelo tiene $2n$ variables continuas, $m+4n$ restricciones de
+desigualdad lineales y ninguna de igualdad. Los parámetros están en la
+tabla~\ref{tab:parametros}.
+
+\citet{dwyer2006} no escriben el modelo completo: plantean la función de estrés y luego
+resuelven los subproblemas cuadráticos de la mayorización.

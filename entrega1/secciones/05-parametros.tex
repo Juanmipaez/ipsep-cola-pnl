@@ -1,0 +1,57 @@
+% ==================================================================
+%  Parámetros del modelo
+%  Lo que exige la rúbrica:
+%   - Para cada parámetro: símbolo, significado, unidad, valor (si está disponible), fuente.
+%   - Incluir conjuntos (nodos, aristas, restricciones) y la instancia de datos elegida.
+% ==================================================================
+\section{Parámetros del modelo}\label{sec:parametros}
+
+El modelo se plantea para un grafo dirigido y acíclico $G=(V,E)$ cualquiera,
+con $n=\abs{V}$ nodos y $m=\abs{E}$ aristas.
+
+\begin{table}[ht]
+  \centering
+  \caption{Parámetros del modelo. «Instancia»: lo fija el grafo que se dibuje;
+    «calculado»: se obtiene de $G$ antes de optimizar.}
+  \label{tab:parametros}
+  \small
+  \begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}X c c l@{}}
+    \toprule
+    Símbolo & Significado & Unidad & Valor & Fuente \\
+    \midrule
+    $G=(V,E)$ & Grafo dirigido y acíclico; $V=\{1,\dots,n\}$ son los nodos y
+      $E\subseteq V\times V$ las aristas dirigidas & --- & instancia & entrada \\
+    $n,\ m$ & Número de nodos $\abs{V}$ y de aristas $\abs{E}$
+      & --- & instancia & $G$ \\
+    $\delta_{ij}$ & Número de aristas del camino más corto entre $i$ y $j$,
+      ignorando la dirección de las aristas & --- & calculado
+      & \citet{kamada1989} \\
+    $L$ & Longitud ideal de una arista & u.d. & p.\,ej.\ $1$ & \citet{dwyer2006} \\
+    $d_{ij}$ & Distancia ideal entre los nodos $i$ y $j$ & u.d.
+      & $L\,\delta_{ij}$ & \citet{gansner2004} \\
+    $w_{ij}$ & Peso del par $(i,j)$ en la función objetivo & u.d.$^{-2}$
+      & $d_{ij}^{-2}$ & \citet{gansner2004} \\
+    $g$ & Separación vertical mínima entre los extremos de una arista
+      & u.d. & $g>0$ & \citet{dwyer2006} \\
+    $W,\ H$ & Ancho y alto del lienzo & u.d. & dados & supuesto \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Distancias ideales.} La distancia ideal es $d_{ij}=L\,\delta_{ij}$,
+donde $L$ fija la escala del dibujo; se propone $L=1$, como \citet{dwyer2006}.
+Como $\delta_{ij}$ ignora la dirección, $1\to2$ y $2\to1$ piden la misma
+distancia: la dirección solo decide qué nodo va arriba, y de eso se encargan
+las restricciones.
+
+\paragraph{Separación y lienzo.} $g$ es el desnivel mínimo de cada flecha:
+si la arista va de $u$ a $v$, el nodo $v$ debe quedar al menos $g$ unidades
+más abajo que $u$. Por ejemplo, con $g=1$, si $u$ está a altura $5$, $v$ debe
+estar a altura $4$ o menos.
+
+\paragraph{Condiciones sobre los datos.} El grafo, ignorando la dirección,
+debe ser conexo (supuesto~\ref{sup:conexo}); si no, entre nodos de partes
+distintas no hay camino y $d_{ij}$ no está definido. Además, el lienzo debe
+ser suficientemente alto: $H\ge k\,g$, donde $k$ es el número de aristas del
+camino dirigido más largo de $G$, porque esa cadena baja al menos $g$ en cada
+arista (sección~\ref{sec:factible}).

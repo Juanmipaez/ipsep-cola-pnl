@@ -1,0 +1,105 @@
+% ==================================================================
+%  Descripción del problema y formulación definitiva
+%  Rúbrica 2.1: problema, contexto y motivación; formulación definitiva
+%  (variables y dominios, objetivo, igualdades y desigualdades, cotas,
+%  parámetros y datos); consistencia con las entregas anteriores.
+% ==================================================================
+\section{Descripción del problema y formulación definitiva}\label{sec:problema}
+
+\subsection{Problema y motivación}
+
+Muchas situaciones se describen como una red dirigida: los prerrequisitos de
+una carrera, los pasos de una receta o las dependencias entre paquetes de
+software. \emph{Dibujar} la red $G=(V,E)$, con $n$ nodos y $m$ aristas, es
+asignar a cada nodo una posición $\vect{p}_i=(x_i,y_i)$. Un buen dibujo
+refleja en el papel la distancia en el grafo, y el \emph{estrés} mide qué tanto
+se aparta de ese ideal \citep{gansner2004}. Además, las flechas deben apuntar
+hacia abajo, para que se lea el orden, y el dibujo debe caber en una página
+\citep{dwyer2006qp,dwyer2006}. El problema es encontrar el dibujo de menor
+estrés que cumpla esos requisitos: el de IPSep-CoLa \citep{dwyer2006}
+restringido a aristas hacia abajo y contención en el lienzo. A mano se
+dibujan grafos de cinco nodos, no de cincuenta.
+
+\subsection{Formulación definitiva}
+
+El modelo es el mismo de las dos entregas anteriores (con el eje $y$ hacia
+arriba):
+
+\begin{modelo}
+  \vspace{-0.5em}
+  \begin{align}
+    \min_{(\vect{x},\vect{y})\in\R^{2n}}\quad
+      & \sigma(\vect{x},\vect{y})
+        =\sum_{i<j} w_{ij}\bigl(\norm{\vect{p}_i-\vect{p}_j}_2-d_{ij}\bigr)^2
+        \label{eq:P-obj}\\
+    \text{t.q.}\quad
+      & y_v-y_u+g\le 0, \qquad (u,v)\in E, \label{eq:P-aristas}\\
+      & {-x_i}\le0,\quad x_i-W\le0, \qquad i=1,\dots,n, \label{eq:P-x}\\
+      & {-y_i}\le0,\quad y_i-H\le0, \qquad i=1,\dots,n, \label{eq:P-y}
+  \end{align}
+  con $d_{ij}=L\,\delta_{ij}$ ($\delta_{ij}$: aristas del camino más corto
+  entre $i$ y $j$, ignorando la dirección) y $w_{ij}=d_{ij}^{-2}$, de modo que
+  cada término es un error relativo.
+\end{modelo}
+
+\begin{table}[ht]
+  \centering
+  \caption{Elementos del modelo (P).}
+  \label{tab:elementos}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Elemento & En (P) \\
+    \midrule
+    Variables de decisión & $x_i\in[0,W]$, $y_i\in[0,H]$: centro del nodo
+      $i$; continuas, $2n$ en total \\
+    Función objetivo & Estrés $\sigma$~\eqref{eq:P-obj}: no lineal, no
+      convexa, no diferenciable donde dos nodos coinciden \\
+    Igualdades & Ninguna \\
+    Desigualdades & $m$, una por arista~\eqref{eq:P-aristas}; lineales \\
+    Cotas & $4n$, del lienzo~\eqref{eq:P-x}--\eqref{eq:P-y} \\
+    Conjunto factible & $\Omega$: poliedro compacto; no vacío si $G$ es
+      acíclico y $H\ge k\,g$ ($k$: aristas del camino dirigido más largo) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Parámetros y datos}
+
+\begin{itemize}
+  \item \textbf{$L=1$}, sin pérdida de generalidad: multiplicar $L$, $g$, $W$
+    y $H$ por $c>0$ multiplica el dibujo óptimo por $c$ y deja $\sigma$ igual.
+  \item \textbf{$g=L$}: un piso mide lo mismo que una arista ideal (se varía
+    en la sección~\ref{sec:analisis}).
+  \item \textbf{Lienzo holgado} $W=H=2\max(L\,D,\ k\,g)$, con $D$ el diámetro
+    del grafo sin dirección, para que el dibujo no toque las paredes. El
+    lienzo ajustado $W=H=k\,g$ solo se usa en la sección~\ref{sec:analisis}.
+\end{itemize}
+
+\paragraph{Instancias.} Se resuelven dos grafos con el mismo código
+(tabla~\ref{tab:instancias}):
+\begin{itemize}
+  \item \textbf{Receta de arepas con queso} (ilustración): harina, agua, sal y
+    mantequilla $\to$ masa $\to$ bolitas $\to$ asar; mantequilla $\to$ asar
+    $\to$ rellenar; queso $\to$ rellenar $\to$ servir. Es pequeña, para
+    mostrar todas las variables y multiplicadores.
+  \item \textbf{Dependencias de \texttt{jupyter-server}} (resultado
+    principal): arista de cada paquete de Python a cada paquete del que
+    depende, generada desde los metadatos instalados
+    (\texttt{jupyter-server}~2.21.1, Python~3.14.10).
+\end{itemize}
+El código comprueba en ambas los supuestos de las entregas anteriores: grafo
+acíclico, conexo sin dirección y $H\ge k\,g$, así que $\Omega\neq\emptyset$.
+
+\begin{table}[ht]
+  \centering
+  \caption{Instancias y parámetros ($k$: camino dirigido más largo; $D$:
+    diámetro sin dirección).}
+  \label{tab:instancias}
+  \small
+  \input{../codigo/resultados/tablas/T1_instancias.tex}
+\end{table}
+
+\paragraph{Cambios respecto a las entregas anteriores.} El modelo y sus
+supuestos no cambian; solo se fijan las instancias y los valores de $L$, $g$,
+$W$ y $H$. El único cambio es de algoritmo (sección~\ref{sec:algoritmo}).

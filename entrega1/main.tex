@@ -1,0 +1,133 @@
+% !TEX program = xelatex
+% !BIB program = bibtex
+% ==================================================================
+%  Proyecto de Programación No Lineal — Entrega 1
+%  Estilo "Revista científica" · STIX Two Text + STIX Two Math
+%  Compilar con XeLaTeX:   latexmk -xelatex main.tex
+% ==================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Idioma ----------
+\usepackage{babel}
+\babelprovide[import,main]{spanish}
+\setlocalecaption{spanish}{table}{Tabla}
+
+% ---------- Tipografía ----------
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{unicode-math}
+% Las fuentes viajan con el proyecto (carpeta tipografia/, licencia SIL OFL),
+% así el documento compila igual en cualquier computador y en Overleaf.
+\setmainfont{STIXTwoText}[
+  Path           = tipografia/,
+  Extension      = .ttf,
+  UprightFont    = *-Regular,
+  ItalicFont     = *-Italic,
+  BoldFont       = *-Bold,
+  BoldItalicFont = *-BoldItalic]
+\setmathfont{STIXTwoMath-Regular.ttf}[Path = tipografia/]
+\usepackage{microtype}
+\setlength{\emergencystretch}{1.5em}
+
+% ---------- Página y espaciado ----------
+\usepackage[a4paper,top=2.8cm,bottom=2.8cm,left=2.9cm,right=2.9cm,
+            headsep=0.9cm]{geometry}
+\linespread{1.13}
+\setlength{\parskip}{0.3em}
+\setlength{\jot}{7pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{12pt plus 3pt minus 3pt}%
+  \setlength{\belowdisplayskip}{12pt plus 3pt minus 3pt}}
+\usepackage{booktabs,tabularx}
+\renewcommand{\arraystretch}{1.3}
+\usepackage{graphicx,wrapfig}
+\graphicspath{{figuras/}}
+
+% ---------- Color, encabezados y títulos ----------
+\usepackage{xcolor}
+\definecolor{acento}{HTML}{1B3A6B}
+\definecolor{fondo}{HTML}{F3F5F9}
+\usepackage[font=small,labelfont={bf,color=acento},labelsep=quad]{caption}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape \curso \;|\; Entrega 1}
+\fancyhead[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{acento}\hrule width\headwidth height\headrulewidth}}
+
+\usepackage{titlesec}
+\titleformat{\section}
+  {\color{acento}\normalsize\bfseries\MakeUppercase}
+  {\thesection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.9em}{0.7em}
+\titleformat{\subsection}
+  {\color{acento}\normalsize\bfseries\itshape}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{1.3em}{0.5em}
+
+% ---------- Cajas y teoremas ----------
+\usepackage[most]{tcolorbox}
+\newtcolorbox{modelo}[1][Problema (P)]{enhanced, breakable, colback=white,
+  frame hidden, boxrule=0pt, arc=0pt,
+  borderline north={1pt}{0pt}{acento}, borderline south={1pt}{0pt}{acento},
+  title={\scshape #1}, coltitle=acento, colbacktitle=white,
+  attach title to upper, after title={\par\smallskip},
+  left=6pt, right=6pt, top=6pt, bottom=6pt}
+\theoremstyle{plain}
+\newtheorem{proposicion}{Proposición}
+\newtheorem{lema}{Lema}
+\theoremstyle{definition}
+\newtheorem{definicion}{Definición}
+\newtheorem{supuesto}{Supuesto}
+\theoremstyle{remark}
+\newtheorem{observacion}{Observación}
+\renewcommand{\proofname}{Demostración}
+
+% ---------- Referencias ----------
+\usepackage[round]{natbib}
+\usepackage[colorlinks,allcolors=acento]{hyperref}
+
+% ---------- Macros matemáticas ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vect}[1]{\symbf{#1}}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclareMathOperator{\stress}{stress}
+
+% ---------- Datos de portada ----------
+\newcommand{\titulo}{Disposición de grafos con restricciones de separación:
+  formulación como un problema de programación no lineal}   % provisional
+\newcommand{\autor}{Juan Miguel Paez Tatis}                 % ← su nombre
+\newcommand{\curso}{Programación No Lineal}
+\newcommand{\institucion}{Universidad Nacional de Colombia}
+
+\newcommand{\hacertitulo}{%
+  \thispagestyle{empty}
+  \begingroup\setlength{\parindent}{0pt}
+  {\color{acento}\rule{\linewidth}{2pt}}\par\vspace{0.8em}
+  {\raggedright\LARGE\bfseries\color{acento} \titulo\par}
+  \vspace{0.8em}
+  {\large \autor}\par
+  {\small\itshape \institucion\ \,·\ \curso\ \,·\ \today}\par
+  \endgroup
+  \vspace{0.6em}}
+
+% ==================================================================
+\begin{document}
+\hacertitulo
+
+% El orden sigue exactamente el "Formato de entrega" de la rúbrica.
+\input{secciones/01-descripcion}
+\input{secciones/02-literatura}
+\input{secciones/03-clasificacion}
+\input{secciones/04-variables}
+\input{secciones/05-parametros}
+\input{secciones/06-objetivo}
+\input{secciones/07-restricciones}
+\input{secciones/08-modelo}
+\input{secciones/09-conjunto-factible}
+\input{secciones/10-propiedades}
+\input{secciones/11-supuestos}
+
+\bibliographystyle{plainnat-es}
+\bibliography{refs}
+\end{document}

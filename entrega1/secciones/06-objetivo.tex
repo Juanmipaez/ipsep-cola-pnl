@@ -1,0 +1,59 @@
+% ==================================================================
+%  Función objetivo
+%  Lo que exige la rúbrica:
+%   - min_x f(x) escrito explícitamente.
+%   - Qué representa y qué significa cada término.
+%   - Por qué es adecuada para el objetivo del problema.
+% ==================================================================
+\section{Función objetivo}\label{sec:objetivo}
+
+Se busca el dibujo cuyas distancias euclidianas entre nodos se parezcan lo más
+posible a las distancias ideales $d_{ij}$.
+Esa discrepancia se mide con la función de \emph{estrés}, la misma que
+minimizan \citet{gansner2004} y \citet{dwyer2006}:
+\begin{equation}\label{eq:estres}
+  \min_{(\vect{x},\vect{y})\in\R^{2n}}\;
+  \sigma(\vect{x},\vect{y})
+  =\sum_{i<j} w_{ij}\bigl(\norm{\vect{p}_i-\vect{p}_j}_2-d_{ij}\bigr)^2,
+  \qquad
+  \norm{\vect{p}_i-\vect{p}_j}_2=\sqrt{(x_i-x_j)^2+(y_i-y_j)^2}.
+\end{equation}
+La suma recorre los $n(n-1)/2$ pares de nodos, no solo los unidos por una
+arista.
+
+\paragraph{Significado de cada término.} El término del par $(i,j)$ compara la
+distancia a la que quedaron dibujados los nodos, $\norm{\vect{p}_i-\vect{p}_j}_2$,
+con la distancia a la que deberían estar según la estructura del grafo,
+$d_{ij}=L\,\delta_{ij}$. Con el peso $w_{ij}=d_{ij}^{-2}$, cada término
+es un error \emph{relativo}:
+\begin{equation}\label{eq:error-relativo}
+  w_{ij}\bigl(\norm{\vect{p}_i-\vect{p}_j}_2-d_{ij}\bigr)^2
+  =\left(\frac{\norm{\vect{p}_i-\vect{p}_j}_2}{d_{ij}}-1\right)^2 .
+\end{equation}
+Así, un error de una unidad pesa mucho entre vecinos ($d_{ij}=L$) y poco entre
+nodos lejanos en el grafo, de modo que los pares lejanos no dominan la suma. Además, $\sigma$ queda adimensional, porque $w_{ij}$ tiene unidades
+de u.d.$^{-2}$.
+
+\paragraph{Por qué es adecuada.} Un buen dibujo de un grafo es aquel en que la
+cercanía en el plano refleja la cercanía en el grafo: nodos a pocas aristas de
+distancia quedan juntos y nodos lejanos quedan separados. El estrés mide
+exactamente el incumplimiento de ese criterio, y \citet{dwyer2006} lo usan
+como indicador de la calidad del dibujo, por medir cuánto se alejan las
+longitudes dibujadas de las ideales. Las demás exigencias del dibujo, como
+que las aristas apunten hacia abajo o que todo quepa en el lienzo, no se
+penalizan en la función objetivo.
+
+\paragraph{Dónde está la no linealidad.} Sea
+$q_{ij}=(x_i-x_j)^2+(y_i-y_j)^2$, de modo que
+$\norm{\vect{p}_i-\vect{p}_j}_2=\sqrt{q_{ij}}$. Al desarrollar cada término,
+\begin{equation}\label{eq:desarrollo}
+  \bigl(\sqrt{q_{ij}}-d_{ij}\bigr)^2=q_{ij}-2d_{ij}\sqrt{q_{ij}}+d_{ij}^2 .
+\end{equation}
+$q_{ij}$ es cuadrático y $d_{ij}^2$ constante, pero $-2d_{ij}\sqrt{q_{ij}}$
+contiene una raíz; por eso $\sigma$ no es lineal ni cuadrática. Como $\sigma$
+es una suma de errores al cuadrado, tiene la forma de un problema de
+\emph{mínimos cuadrados no lineales} \citep[cap.~10]{nocedal2006}, con
+residuos $r_{ij}=\sqrt{w_{ij}}\,(\norm{\vect{p}_i-\vect{p}_j}_2-d_{ij})$, el
+error de cada par. A diferencia del libro, $r_{ij}$ no es diferenciable cuando
+$\vect{p}_i=\vect{p}_j$: la distancia tiene un pico en cero, como la función
+$\abs{t}$ en $t=0$.

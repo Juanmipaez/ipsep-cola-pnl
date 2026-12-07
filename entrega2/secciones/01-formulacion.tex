@@ -1,0 +1,165 @@
+% ==================================================================
+%  Revisión y ajuste de la formulación matemática
+%  Rúbrica 2.1: presentar de nuevo el modelo (variables, objetivo,
+%  igualdades, desigualdades, cotas, conjunto factible) y, si hace
+%  falta, una reformulación, diciendo si es equivalente o aproximada.
+% ==================================================================
+\section{Revisión y ajuste de la formulación}\label{sec:formulacion}
+
+\subsection{El modelo}
+
+El problema es dibujar un grafo dirigido y acíclico $G=(V,E)$, con $n$ nodos y
+$m$ aristas: se elige la posición $\vect{p}_i=(x_i,y_i)$ de cada nodo para que
+las distancias en el dibujo se parezcan a las distancias en el grafo, con todas
+las aristas apuntando hacia abajo y sin salirse del lienzo. El modelo es el
+mismo de la primera entrega:
+
+\begin{modelo}
+  \vspace{-0.5em}
+  \begin{align}
+    \min_{(\vect{x},\vect{y})\in\R^{2n}}\quad
+      & \sigma(\vect{x},\vect{y})
+        =\sum_{i<j} w_{ij}\bigl(\norm{\vect{p}_i-\vect{p}_j}_2-d_{ij}\bigr)^2
+        \label{eq:P-obj}\\
+    \text{t.q.}\quad
+      & y_v-y_u+g\le 0, \qquad (u,v)\in E, \label{eq:P-aristas}\\
+      & {-x_i}\le0,\quad x_i-W\le0, \qquad i=1,\dots,n, \label{eq:P-x}\\
+      & {-y_i}\le0,\quad y_i-H\le0, \qquad i=1,\dots,n, \label{eq:P-y}
+  \end{align}
+  con $d_{ij}=L\,\delta_{ij}$ (distancia ideal: $L$ por el número de aristas
+  del camino más corto entre $i$ y $j$) y $w_{ij}=d_{ij}^{-2}$.
+\end{modelo}
+
+\begin{table}[ht]
+  \centering
+  \caption{Elementos del modelo (P).}
+  \label{tab:elementos}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Elemento & En (P) \\
+    \midrule
+    Variables de decisión & $x_i\in[0,W]$ y $y_i\in[0,H]$, continuas; $2n$ en
+      total \\
+    Función objetivo & El estrés $\sigma$~\eqref{eq:P-obj}; no lineal y no
+      convexa \\
+    Restricciones de igualdad & Ninguna \\
+    Restricciones de desigualdad & $m$, una por
+      arista~\eqref{eq:P-aristas}; lineales \\
+    Cotas & $4n$, las del lienzo~\eqref{eq:P-x}--\eqref{eq:P-y}; lineales \\
+    Conjunto factible & $\Omega$: los dibujos que cumplen
+      \eqref{eq:P-aristas}--\eqref{eq:P-y}. Es un poliedro convexo y compacto,
+      no vacío si $H\ge k\,g$, con $k$ el número de aristas del camino dirigido
+      más largo \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{¿Es apropiado para programación no lineal?}
+
+Sí, y por eso el modelo no se modifica. Las variables son continuas, todas las
+restricciones son lineales y, como $\Omega$ es compacto y no vacío y $\sigma$
+es continua, existe un mínimo global. Tiene, sin embargo, dos dificultades:
+\begin{itemize}
+  \item $\sigma$ no es convexa, así que un método de PNL solo garantiza llegar
+    a un óptimo local.
+  \item $\sigma$ no es diferenciable en los dibujos en que dos nodos coinciden
+    ($\vect{p}_i=\vect{p}_j$).
+\end{itemize}
+Para manejarlas, la literatura no resuelve (P) directamente, sino una
+sucesión de problemas más sencillos.
+
+\subsection{Reformulación de la literatura: mayorización}
+
+\citet{gansner2004} y \citet{dwyer2006} usan la \emph{mayorización} del
+estrés. Dado el dibujo actual $(\vect{x}^k,\vect{y}^k)$, se construye una
+función cuadrática $F^k$ que queda por encima del estrés y lo toca en ese
+dibujo:
+\begin{equation}\label{eq:mayorante}
+  \sigma(\vect{x},\vect{y})\le F^k(\vect{x},\vect{y})
+  \quad\text{para todo }(\vect{x},\vect{y}),
+  \qquad
+  \sigma(\vect{x}^k,\vect{y}^k)=F^k(\vect{x}^k,\vect{y}^k).
+\end{equation}
+La cota se obtiene con la desigualdad de Cauchy--Schwarz
+\citep{gansner2004}. $F^k$ es una suma de un término que solo depende de
+$\vect{x}$ y otro que solo depende de $\vect{y}$, así que en cada iteración se
+resuelve un programa cuadrático por eje, con las mismas restricciones de (P):
+\begin{align}
+  \min_{\vect{x}\in\R^n}\quad
+    & \tfrac12\,\vect{x}^{\top}A\,\vect{x}-\vect{x}^{\top}\vect{b}^k_x
+    && \text{t.q.}\quad 0\le x_i\le W, \label{eq:QPx}\\
+  \min_{\vect{y}\in\R^n}\quad
+    & \tfrac12\,\vect{y}^{\top}A\,\vect{y}-\vect{y}^{\top}\vect{b}^k_y
+    && \text{t.q.}\quad y_v-y_u+g\le0,\quad 0\le y_i\le H. \label{eq:QPy}
+\end{align}
+Cada objetivo es la parte de $F^k$ que depende de ese eje, sin la constante y
+dividida por 2, así que tiene los mismos minimizadores. Una solución de cada
+uno da el dibujo siguiente, $(\vect{x}^{k+1},\vect{y}^{k+1})$. Este es
+el problema que \citet{dwyer2006} llaman QPSC (programa cuadrático con
+restricciones de separación; su ecuación~2). Los datos son:
+\begin{equation}\label{eq:Ab}
+  A_{ij}=
+  \begin{cases}
+    -w_{ij}, & i\ne j,\\[2pt]
+    \sum_{l\ne i} w_{il}, & i=j,
+  \end{cases}
+  \qquad
+  \vect{b}^k_x=B^k\vect{x}^k,\quad \vect{b}^k_y=B^k\vect{y}^k,
+  \qquad
+  B^k_{ij}=
+  \begin{cases}
+    -\dfrac{w_{ij}\,d_{ij}}{\norm{\vect{p}^k_i-\vect{p}^k_j}_2}, & i\ne j,\\[8pt]
+    -\sum_{l\ne i} B^k_{il}, & i=j.
+  \end{cases}
+\end{equation}
+La matriz $A$ es semidefinida positiva y no cambia entre iteraciones; solo
+cambian $\vect{b}^k_x$ y $\vect{b}^k_y$, que dependen del dibujo actual
+\citep{gansner2004,dwyer2006}. Si dos nodos coinciden en el dibujo actual, el
+término correspondiente de $B^k$ se toma como cero \citep{gansner2004}.
+
+\paragraph{¿Equivalente o aproximación?} Cada subproblema es una
+\emph{aproximación} de (P), no una reformulación equivalente: se cambia el
+objetivo y se conservan las restricciones (tabla~\ref{tab:comparacion}).
+
+Un solo subproblema no resuelve (P). Lo que se gana está en la repetición:
+como $F^k$ acota a $\sigma$ y lo toca en el dibujo actual,
+\begin{equation}\label{eq:descenso}
+  \sigma(\vect{x}^{k+1},\vect{y}^{k+1})
+  \le F^k(\vect{x}^{k+1},\vect{y}^{k+1})
+  \le F^k(\vect{x}^{k},\vect{y}^{k})
+  =\sigma(\vect{x}^{k},\vect{y}^{k}),
+\end{equation}
+es decir, el estrés nunca aumenta de una iteración a la siguiente
+\citep{gansner2004,dwyer2006}, y todos los dibujos intermedios son factibles
+\citep{dwyer2006}. Además,
+al separarse los ejes, el subproblema en $\vect{x}$ solo tiene cotas, y las
+restricciones de las aristas quedan todas en el subproblema en $\vect{y}$.
+
+\begin{table}[ht]
+  \centering
+  \caption{Qué conserva y qué modifica el subproblema respecto a (P).}
+  \label{tab:comparacion}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    & Problema (P) & Subproblemas \eqref{eq:QPx}--\eqref{eq:QPy} \\
+    \midrule
+    Restricciones y $\Omega$ & Lineales & Las mismas \\
+    Función objetivo & $\sigma$, no convexa & $F^k$, cuadrática convexa, que
+      acota a $\sigma$ por arriba \\
+    Valor en el dibujo actual & $\sigma(\vect{x}^k,\vect{y}^k)$ & El mismo:
+      $F^k=\sigma$ \\
+    Diferenciabilidad & Falla si dos nodos coinciden & Diferenciable siempre \\
+    Óptimos & Puede haber varios locales & Todo mínimo es global \\
+    Ejes $x$ y $y$ & Acoplados por la norma & Separados \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+En resumen, (P) se mantiene como el problema que se quiere resolver, y sobre
+él se plantean las condiciones de optimalidad de la
+sección siguiente; los subproblemas \eqref{eq:QPx}--\eqref{eq:QPy} son la
+herramienta para resolverlo.

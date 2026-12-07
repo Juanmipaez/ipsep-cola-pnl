@@ -1,0 +1,140 @@
+% ==================================================================
+%  Análisis complementario
+%  Rúbrica 2.6.
+% ==================================================================
+\section{Análisis complementario}\label{sec:analisis}
+
+Se hacen cuatro análisis con el mismo código y las mismas instancias. Lo que
+no se menciona queda como en la corrida principal.
+
+\subsection{Efecto de las restricciones}
+
+Cada instancia se resuelve de tres formas desde el punto
+inicial~\eqref{eq:punto-inicial}: \emph{sin restricciones}, con la
+mayorización de \citet{gansner2004} (cada iteración resuelve
+$A\vect{x}=\vect{b}_x$ y $A\vect{y}=\vect{b}_y$ con \texttt{lstsq}); con el
+\emph{lienzo holgado} (el resultado principal); y con el \emph{lienzo
+ajustado} $W=H=k\,g$, el menor con $\Omega\neq\emptyset$
+(tabla~\ref{tab:restricciones} y figura~\ref{fig:restricciones}).
+
+\begin{table}[!ht]
+  \centering
+  \caption{Efecto de las restricciones: estrés final, aristas que apuntan
+    hacia arriba o bajan menos de $g$, restricciones activas por tipo y
+    LICQ.}
+  \label{tab:restricciones}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \input{../codigo/resultados/tablas/T6_restricciones.tex}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.74\linewidth]{F5_restricciones}
+  \caption{Receta sin restricciones, con lienzo holgado y con lienzo
+    ajustado (punteado). En rojo, las aristas que incumplen
+    $y_u-y_v\ge g$.}
+  \label{fig:restricciones}
+\end{figure}
+
+\paragraph{Sin restricciones.} El estrés es mucho menor, pero el dibujo no
+deja leer el orden, porque el estrés no tiene en cuenta la dirección de las
+aristas; en \texttt{jupyter-server}, 37 de las 76 apuntan hacia arriba y el
+orden vertical se pierde. Exigir aristas hacia abajo cuesta
+estrés: el de (P) es 8.7 veces el de la versión sin restricciones en la
+receta y 3.5 veces en \texttt{jupyter-server}.
+
+\paragraph{Lienzo ajustado.} En la \textbf{receta} el estrés no cambia
+(diferencia relativa $1.6\times10^{-7}$, menor que la tolerancia externa):
+el dibujo holgado ya mide exactamente $k\,g=5$ de alto
+(tabla~\ref{tab:variables}) y unos 3.1 de ancho, así que cabe en el lienzo
+ajustado y el óptimo es el mismo dibujo, trasladado. Ahora los cuatro
+ingredientes tocan el techo y \emph{servir} el piso, y LICQ falla: sumadas,
+las restricciones de las cinco aristas del camino más largo, del techo y del
+piso dan $k\,g-H\le0$, que con $H=k\,g$ se cumple siempre, así que sus
+gradientes suman cero. Es el caso del ejemplo de dos nodos de la segunda
+entrega: con el lienzo justo, los multiplicadores pueden no ser únicos. En
+\texttt{jupyter-server} el lienzo sí aprieta: se activan tres paredes y tres
+restricciones de piso o techo, el estrés sube un 0.3\,\%, LICQ falla y el
+QP del eje $x$ llega a su tope de iteraciones
+(sección~\ref{sec:verificacion}).
+
+\subsection{Puntos iniciales}
+
+Cada instancia se repite desde 30 puntos iniciales con semilla 2026:
+$\vect{y}$ por pisos, como en~\eqref{eq:punto-inicial}, para que sea
+factible, y $\vect{x}$ uniforme en $[0,W]$ (tabla~\ref{tab:arranques} y
+figura~\ref{fig:arranques}).
+
+\begin{table}[!ht]
+  \centering
+  \caption{Estrés final de 30 arranques aleatorios. \emph{Distintos}:
+    valores que difieren más de $10^{-5}$ en términos relativos.}
+  \label{tab:arranques}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \input{../codigo/resultados/tablas/T7_arranques.tex}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.66\linewidth]{F6_arranques}
+  \caption{Estrés final de los 30 arranques aleatorios, ordenados, frente
+    al del arranque por pisos (línea punteada).}
+  \label{fig:arranques}
+\end{figure}
+
+El hallazgo es que el arranque por pisos no da el menor estrés. En
+\texttt{jupyter-server}, 29 de los 30 arranques aleatorios terminan con un
+estrés menor; en la receta, solo 3 de 30, y el arranque por pisos da el
+segundo de sus 4 valores. Los arranques llevan a mínimos locales distintos, como
+se anticipó en la sección~\ref{sec:verificacion}, y el algoritmo no
+garantiza el global. Se conserva el arranque por pisos como resultado
+principal porque es factible por construcción y no depende del azar.
+
+\subsection{Sensibilidad a la separación \texorpdfstring{$g/L$}{g/L}}
+
+Se resuelve con $g/L\in\{0.25,\,0.5,\,0.75,\,1,\,1.25\}$, recalculando el
+lienzo holgado con cada $g$ (tabla~\ref{tab:sensibilidad} y
+figura~\ref{fig:sensibilidad}).
+
+\begin{table}[!ht]
+  \centering
+  \caption{Sensibilidad a $g/L$: estrés final, aristas activas y longitud
+    media de arista.}
+  \label{tab:sensibilidad}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \input{../codigo/resultados/tablas/T8_sensibilidad_g.tex}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{F7_sensibilidad_g}
+  \caption{Receta: dibujo final para cada $g/L$. En color, las aristas
+    activas.}
+  \label{fig:sensibilidad}
+\end{figure}
+
+Al subir $g/L$ de $0.25$ a $1.25$, el estrés se multiplica por 12 en la
+receta y por 3.1 en \texttt{jupyter-server}, y la longitud media de las
+aristas crece: cada arista debe bajar al menos $g$, así que se alarga más
+allá de la ideal, y con $g>L$ todas son más largas que $L$. Las aristas
+activas crecen con $g/L$ en la receta, pero no siempre en
+\texttt{jupyter-server}. Con $g/L$ pequeño el dibujo se
+extiende en diagonal, y con $g/L\ge1$ queda ordenado por pisos.
+
+\subsection{Tolerancia externa}
+
+La tabla~\ref{tab:tolerancias} resuelve \texttt{jupyter-server} con la
+tolerancia de disminución relativa entre $10^{-2}$ y $10^{-6}$. Al hacerla
+más estricta, las iteraciones crecen y el residuo de
+estacionariedad~\eqref{eq:residuo} baja casi dos órdenes de magnitud: el
+residuo final lo fija la tolerancia externa. El estrés cambia poco: con
+$10^{-2}$ queda un 4.5\,\% por encima del de $10^{-6}$, y desde $10^{-4}$ la
+diferencia es menor que el 0.1\,\%. Como el tiempo nunca pasa de 0.14~s, la
+tolerancia estricta de la corrida principal cuesta poco.
+
+\begin{center}
+  \captionof{table}{Tolerancia externa en \texttt{jupyter-server}.}
+  \label{tab:tolerancias}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \input{../codigo/resultados/tablas/T9_tolerancias.tex}
+\end{center}

@@ -1,0 +1,49 @@
+% ==================================================================
+%  Variables de decisión
+%  Lo que exige la rúbrica:
+%   - Para cada variable: símbolo, significado, unidad, dominio, interpretación.
+%   - Cotas l_i <= x_i <= u_i si existen.
+%   - Presentar en tabla (booktabs/tabularx).
+% ==================================================================
+\section{Variables de decisión}\label{sec:variables}
+
+La decisión que se toma es dónde dibujar cada nodo del grafo $G=(V,E)$, con
+$V=\{1,\dots,n\}$. Como el dibujo es bidimensional, cada nodo $i\in V$ aporta
+dos variables continuas, sus coordenadas, y el problema tiene en
+total $2n$ variables de decisión. Siguiendo a \citet{dwyer2006}, las
+restricciones se imponen por separado en cada dimensión, de modo que conviene
+agrupar las variables por eje:
+\begin{equation}\label{eq:variables}
+  \vect{x}=(x_1,\dots,x_n)\in\R^n,\qquad
+  \vect{y}=(y_1,\dots,y_n)\in\R^n,\qquad
+  \vect{p}_i=(x_i,y_i)\in\R^2 .
+\end{equation}
+El vector $\vect{p}_i$ es la posición del nodo $i$ en el plano, y el par
+$(\vect{x},\vect{y})\in\R^{2n}$ describe el dibujo completo.
+
+\begin{table}[ht]
+  \centering
+  \caption{Variables de decisión. La unidad de dibujo (u.d.) es la unidad de
+    longitud del lienzo; $W$ y $H$ son su ancho y su alto
+    (sección~\ref{sec:parametros}).}
+  \label{tab:variables}
+  \small
+  \begin{tabularx}{\linewidth}{@{}c l c c >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Símbolo & Significado & Unidad & Dominio & Interpretación \\
+    \midrule
+    $x_i$ & Coordenada horizontal del centro del nodo $i$ & u.d. & $[0,W]$
+      & Posición del nodo de izquierda a derecha; $x_i=0$ es el borde
+        izquierdo del lienzo. \\
+    $y_i$ & Coordenada vertical del centro del nodo $i$ & u.d. & $[0,H]$
+      & Altura del nodo; $y_i=0$ es el borde inferior y el eje crece
+        hacia arriba. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Las variables son continuas y acotadas:
+\begin{equation}\label{eq:cotas}
+  0\le x_i\le W,\qquad 0\le y_i\le H,\qquad i=1,\dots,n.
+\end{equation}
+

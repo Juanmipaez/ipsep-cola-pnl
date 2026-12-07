@@ -1,0 +1,173 @@
+% ==================================================================
+%  refs.bib — Bibliografía del proyecto
+%  Regla: solo entran referencias VERIFICADAS (existe el trabajo y los
+%  datos coinciden con la fuente). Cada entrada indica cómo se verificó.
+%  Las de la búsqueda de literatura van debajo.
+% ==================================================================
+
+% Verificada: es el artículo principal (PDF en fuentes/articulos/).
+@article{dwyer2006,
+  author  = {Dwyer, Tim and Koren, Yehuda and Marriott, Kim},
+  title   = {{IPSep-CoLa}: An Incremental Procedure for Separation Constraint Layout of Graphs},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  volume  = {12},
+  number  = {5},
+  pages   = {821--828},
+  year    = {2006},
+  doi     = {10.1109/TVCG.2006.156}
+}
+
+% Verificada: libro del curso (portada del PDF: 2.a edición, Springer 2006).
+@book{nocedal2006,
+  author    = {Nocedal, Jorge and Wright, Stephen J.},
+  title     = {Numerical Optimization},
+  edition   = {Segunda},
+  publisher = {Springer},
+  address   = {New York},
+  year      = {2006}
+}
+
+% Verificada (DOI) y contra el PDF. El volumen LNCS 3383 salió en 2005.
+@inproceedings{gansner2004,
+  author    = {Gansner, Emden R. and Koren, Yehuda and North, Stephen C.},
+  title     = {Graph Drawing by Stress Majorization},
+  booktitle = {Graph Drawing (GD 2004)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {3383},
+  pages     = {239--250},
+  publisher = {Springer},
+  year      = {2005},
+  doi       = {10.1007/978-3-540-31843-9_25}
+}
+
+% DOI verificado. SIN PDF todavía: conseguirlo (Elsevier, acceso UNAL) o quitarla.
+@article{kamada1989,
+  author  = {Kamada, Tomihisa and Kawai, Satoru},
+  title   = {An Algorithm for Drawing General Undirected Graphs},
+  journal = {Information Processing Letters},
+  volume  = {31},
+  number  = {1},
+  pages   = {7--15},
+  year    = {1989},
+  doi     = {10.1016/0020-0190(89)90102-6}
+}
+
+% ---- Entrega 1 (14-oct-2026): DOI verificados;
+% ---- contenido verificado contra el PDF en fuentes/articulos/ salvo kamada1989.
+
+@article{deleeuw1984,
+  author  = {de Leeuw, Jan},
+  title   = {Differentiability of {K}ruskal's Stress at a Local Minimum},
+  journal = {Psychometrika},
+  volume  = {49},
+  number  = {1},
+  pages   = {111--113},
+  year    = {1984},
+  doi     = {10.1007/BF02294209}
+}
+
+@article{deleeuw1988,
+  author  = {de Leeuw, Jan},
+  title   = {Convergence of the Majorization Method for Multidimensional Scaling},
+  journal = {Journal of Classification},
+  volume  = {5},
+  number  = {2},
+  pages   = {163--180},
+  year    = {1988},
+  doi     = {10.1007/BF01897162}
+}
+
+@article{he1998,
+  author  = {He, Weiqing and Marriott, Kim},
+  title   = {Constrained Graph Layout},
+  journal = {Constraints},
+  volume  = {3},
+  number  = {4},
+  pages   = {289--314},
+  year    = {1998},
+  doi     = {10.1023/A:1009771921595}
+}
+
+@article{dwyer2006qp,
+  author  = {Dwyer, Tim and Koren, Yehuda and Marriott, Kim},
+  title   = {Drawing Directed Graphs Using Quadratic Programming},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  volume  = {12},
+  number  = {4},
+  pages   = {536--548},
+  year    = {2006},
+  doi     = {10.1109/TVCG.2006.67}
+}
+
+@article{zheng2019,
+  author  = {Zheng, Jonathan X. and Pawar, Samraat and Goodman, Dan F. M.},
+  title   = {Graph Drawing by Stochastic Gradient Descent},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  volume  = {25},
+  number  = {9},
+  pages   = {2738--2748},
+  year    = {2019},
+  doi     = {10.1109/TVCG.2018.2859997}
+}
+
+% ---- Entrega 3 (6-dic-2026): bibliotecas y método detrás de nnls.
+% ---- Datos verificados con la resolución del DOI (doi.org / Crossref) y con
+% ---- la cita que trae cada paquete instalado (codigo/.venv).
+
+% Verificada: DOI resuelto; el README de NumPy 2.5.5 enlaza este DOI.
+@article{harris2020,
+  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\'e}fan J. and Gommers, Ralf and others},
+  title   = {Array Programming with {NumPy}},
+  journal = {Nature},
+  volume  = {585},
+  number  = {7825},
+  pages   = {357--362},
+  year    = {2020},
+  doi     = {10.1038/s41586-020-2649-2}
+}
+
+% Verificada: DOI resuelto.
+@article{virtanen2020,
+  author  = {Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and others},
+  title   = {{SciPy} 1.0: Fundamental Algorithms for Scientific Computing in {Python}},
+  journal = {Nature Methods},
+  volume  = {17},
+  number  = {3},
+  pages   = {261--272},
+  year    = {2020},
+  doi     = {10.1038/s41592-019-0686-2}
+}
+
+% Verificada: DOI resuelto (Crossref); autores también en el LICENSE de NetworkX 3.7.
+@inproceedings{hagberg2008,
+  author    = {Hagberg, Aric A. and Schult, Daniel A. and Swart, Pieter J.},
+  title     = {Exploring Network Structure, Dynamics, and Function using {NetworkX}},
+  booktitle = {Proceedings of the 7th Python in Science Conference (SciPy 2008)},
+  pages     = {11--15},
+  address   = {Pasadena, CA},
+  year      = {2008},
+  doi       = {10.25080/TCWV9851}
+}
+
+% Verificada: DOI resuelto; coincide con matplotlib.__bibtex__ (Matplotlib 3.11.2).
+@article{hunter2007,
+  author  = {Hunter, John D.},
+  title   = {Matplotlib: A {2D} Graphics Environment},
+  journal = {Computing in Science \& Engineering},
+  volume  = {9},
+  number  = {3},
+  pages   = {90--95},
+  year    = {2007},
+  doi     = {10.1109/MCSE.2007.55}
+}
+
+% Verificada: edición original (Prentice-Hall, 1974). La
+% documentación de scipy.optimize.nnls cita la reimpresión de SIAM (1995,
+% Classics in Applied Mathematics), DOI 10.1137/1.9781611971217 (resuelto).
+@book{lawson1974,
+  author    = {Lawson, Charles L. and Hanson, Richard J.},
+  title     = {Solving Least Squares Problems},
+  publisher = {Prentice-Hall},
+  address   = {Englewood Cliffs, NJ},
+  year      = {1974}
+}

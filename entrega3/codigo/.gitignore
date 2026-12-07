@@ -1,0 +1,9 @@
+# Entorno y cachés
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Auxiliares de LaTeX (solo en build/)
+build/
