@@ -1,6 +1,6 @@
 """Verificación de factibilidad y de las condiciones KKT de (P) en un dibujo.
 
-Restricciones de (P) en z = (x, y), todas como J z - c <= 0, en este orden:
+Restricciones de (P), ecs. (2)–(4), en z = (x, y), todas como J z - c <= 0, en este orden:
   aristas  y_v - y_u + g <= 0      (m)  multiplicadores lam
   paredes  -x_i <= 0, x_i - W <= 0 (2n) mu_inf, mu_sup
   piso/techo -y_i <= 0, y_i - H <= 0 (2n) nu_inf, nu_sup
@@ -19,7 +19,7 @@ H_DIF = 1e-6             # paso de las diferencias centrales
 
 
 def restricciones_P(inst):
-    """Matriz J (m+4n x 2n), vector c y tipo de cada restricción de (P)."""
+    """Matriz J (m+4n x 2n), vector c y tipo de cada restricción de (P), ecs. (2)–(4)."""
     n, m = inst.n, inst.m
     J = np.zeros((m + 4 * n, 2 * n))
     c = np.zeros(m + 4 * n)
@@ -38,7 +38,7 @@ def restricciones_P(inst):
 
 
 def multiplicadores_nnls(inst, x, y, tol_activa=TOL_ACTIVA, A=None):
-    """Activas (holgura <= tol) y multiplicadores por NNLS: min_{mult>=0} ||J_act' mult + grad sigma||_2.
+    """Activas (holgura <= tol) y multiplicadores por NNLS (12): min_{mult>=0} ||J_act' mult + grad sigma||_2.
 
     Las inactivas tienen multiplicador 0. Devuelve (mult, activas, holgura, grad, J).
     """
@@ -54,7 +54,7 @@ def multiplicadores_nnls(inst, x, y, tol_activa=TOL_ACTIVA, A=None):
 
 
 def residuo_estacionariedad(inst, x, y, A=None):
-    """||grad sigma + J_act' mult||_inf con la regla de activas (holgura <= TOL_ACTIVA)."""
+    """Residuo de estacionariedad ||r||_inf de (12), con la regla de activas (holgura <= TOL_ACTIVA)."""
     mult, activas, _, grad, J = multiplicadores_nnls(inst, x, y, A=A)
     return float(np.max(np.abs(grad + J.T @ mult)))
 
@@ -66,7 +66,8 @@ def residuo_por_iteracion(inst, historial):
 
 
 def verificar(inst, x, y):
-    """Verificación completa en el dibujo (x, y). Devuelve un diccionario."""
+    """Verificación completa en el dibujo (x, y): factibilidad (2)–(4), KKT con (12), LICQ y
+    segundo orden (sección 5 del documento). Devuelve un diccionario."""
     n, m = inst.n, inst.m
     mult, activas, holgura, grad, J = multiplicadores_nnls(inst, x, y)
     _, _, tipos = restricciones_P(inst)

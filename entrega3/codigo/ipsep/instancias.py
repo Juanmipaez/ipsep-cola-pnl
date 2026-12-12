@@ -1,6 +1,6 @@
 """Instancias de (P): carga del grafo, parámetros y verificación de supuestos.
 
-Convenciones: arista (u, v) apunta hacia abajo, y_v - y_u + g <= 0;
+Convenciones (documento, ecs. (1)–(4)): arista (u, v) apunta hacia abajo, y_v - y_u + g <= 0 (2);
 d_ij = L * delta_ij con delta en el grafo SIN dirección; w_ij = d_ij^{-2}.
 Los nodos se indexan en orden alfabético.
 """
@@ -23,7 +23,7 @@ def cargar_aristas(ruta):
 
 
 def longitud_hacia_abajo(G):
-    """ell(v): número de aristas del camino dirigido más largo que sale de v."""
+    """ell(v): número de aristas del camino dirigido más largo que sale de v (punto inicial (11))."""
     ell = {}
     for v in reversed(list(nx.topological_sort(G))):
         ell[v] = max((ell[s] + 1 for s in G.successors(v)), default=0)
@@ -32,7 +32,7 @@ def longitud_hacia_abajo(G):
 
 @dataclass
 class Instancia:
-    """Datos de (P) para un grafo G=(V,E) y parámetros L, g, W, H (Entrega 1)."""
+    """Datos de (P), ecs. (1)–(4), para un grafo G=(V,E) y parámetros L, g, W, H."""
 
     nombre: str
     nodos: list            # nombres, orden alfabético; el índice i es la posición
@@ -69,7 +69,7 @@ def lado_lienzo(L, g, k, D, lienzo):
 
 
 def crear_instancia(aristas_nombres, nombre, L=1.0, g=1.0, lienzo="holgado"):
-    """Construye la instancia: delta, d, w, ell, k, D y el lienzo W = H."""
+    """Construye la instancia: delta, d y w de (1), ell, k, D y el lienzo W = H."""
     G = nx.DiGraph(aristas_nombres)
     nodos = sorted(G.nodes)
     indice = {v: i for i, v in enumerate(nodos)}
@@ -113,7 +113,7 @@ def jupyter_server(**kw):
 
 
 def verificar_supuestos(inst):
-    """Supuestos de (P): acíclico, conexo sin dirección, H >= k g, W > 0.
+    """Supuestos 1, 2 y 4 de la Entrega 1: acíclico, conexo sin dirección, H >= k g, W > 0.
 
     Devuelve un diccionario con cada verificación; lanza ValueError si alguna falla.
     """

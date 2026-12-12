@@ -1,6 +1,6 @@
 """Función de estrés de (P), su gradiente y las matrices A y B de la mayorización.
 
-z = (x, y) en R^{2n}. Ecuaciones: sigma; A y B^k (Entrega 2, ec. Ab).
+z = (x, y) en R^{2n}. Ecuaciones del documento: sigma (1); A y B^t (8); gradiente (10).
 """
 import numpy as np
 
@@ -15,14 +15,14 @@ def distancias(x, y):
 
 
 def sigma(x, y, d, w):
-    """Estrés sigma(x, y) = sum_{i<j} w_ij (||p_i - p_j|| - d_ij)^2."""
+    """Estrés sigma(x, y) = sum_{i<j} w_ij (||p_i - p_j|| - d_ij)^2, ec. (1)."""
     dist = distancias(x, y)
     iu = np.triu_indices(len(x), 1)
     return float(np.sum(w[iu] * (dist[iu] - d[iu]) ** 2))
 
 
 def matriz_A(w):
-    """Laplaciano ponderado A: A_ij = -w_ij (i != j), A_ii = sum_l w_il (Entrega 2)."""
+    """Laplaciano ponderado A: A_ij = -w_ij (i != j), A_ii = sum_l w_il, ec. (8)."""
     A = -w.copy()
     np.fill_diagonal(A, 0.0)
     np.fill_diagonal(A, -A.sum(axis=1))
@@ -30,7 +30,7 @@ def matriz_A(w):
 
 
 def matriz_B(x, y, d, w):
-    """B(z): B_ij = -w_ij d_ij / ||p_i - p_j|| (i != j), B_ii = -sum_l B_il.
+    """B(z), ec. (8): B_ij = -w_ij d_ij / ||p_i - p_j|| (i != j), B_ii = -sum_l B_il.
 
     Si dos nodos coinciden (distancia < 1e-12), B_ij = 0.
     """
@@ -44,7 +44,7 @@ def matriz_B(x, y, d, w):
 
 
 def gradiente(x, y, d, w, A=None):
-    """Gradiente de sigma: grad_x = 2 (A - B(z)) x, grad_y = 2 (A - B(z)) y.
+    """Gradiente de sigma, ec. (10): grad_x = 2 (A - B(z)) x, grad_y = 2 (A - B(z)) y.
 
     Equivale a sum_j 2 w_ij (1 - d_ij / ||p_i - p_j||)(p_i - p_j). Devuelve (gx, gy).
     """
@@ -55,7 +55,7 @@ def gradiente(x, y, d, w, A=None):
 
 
 def gradiente_z(z, d, w, A=None):
-    """Gradiente de sigma respecto a z = (x, y), como vector de R^{2n}."""
+    """Gradiente de sigma (10) respecto a z = (x, y), como vector de R^{2n}."""
     n = len(z) // 2
     gx, gy = gradiente(z[:n], z[n:], d, w, A)
     return np.concatenate([gx, gy])

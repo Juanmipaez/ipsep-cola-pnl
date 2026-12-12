@@ -46,7 +46,7 @@ def test_B_filas_cero_y_coincidencia():
 
 
 def test_sigma_forma_cuadratica():
-    """sigma = const + x'Ax + y'Ay - 2(x'Bx + y'By) en el propio punto (Entrega 2)."""
+    """sigma = const + x'Ax + y'Ay - 2(x'Bx + y'By) en el propio punto (F^t = sigma, ec. (5))."""
     inst = instancias.receta()
     rng = np.random.default_rng(SEMILLA)
     x, y = rng.uniform(0, 10, inst.n), rng.uniform(0, 10, inst.n)

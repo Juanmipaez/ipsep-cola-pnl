@@ -106,8 +106,38 @@ def guardar(fig, nombre):
     plt.close(fig)
 
 
-def figura_inicial_final(inst, x0, y0, res, lam, nombre, ancho=7.0):
-    """F2 / F3: dibujo inicial y final lado a lado; en el final, aristas con lambda_uv > 0 en color."""
+def recuadro_ampliado(ax, inst, x, y, colores_aristas, zona, sitio, tam_letra=5.5):
+    """Recuadro con una zona del dibujo ampliada (mismo dibujo, solo cambia la escala).
+
+    zona: (x_min, x_max, y_min, y_max) que se amplía; sitio: (x, y, ancho, alto) del recuadro,
+    en coordenadas del panel. En cada fila (nodos a la misma altura), de izquierda a derecha,
+    los nombres se alternan arriba y abajo del nodo, para que se lean aunque dos nodos casi
+    coincidan.
+    """
+    axr = ax.inset_axes(sitio, transform=ax.transData)
+    dibujar(axr, inst, x, y, colores_aristas, etiquetas=False, tam_nodo=16, lienzo=False,
+            limites=(zona[:2], zona[2:]))
+    dentro = np.flatnonzero((x >= zona[0]) & (x <= zona[1]) & (y >= zona[2]) & (y <= zona[3]))
+    for fila in np.unique(np.round(y[dentro], 6)):
+        nodos = dentro[np.round(y[dentro], 6) == fila]
+        for orden, i in enumerate(nodos[np.argsort(x[nodos])]):
+            arriba = orden % 2 == 0
+            axr.annotate(inst.nodos[i], (x[i], y[i]), xytext=(2, 2) if arriba else (2, -2),
+                         textcoords="offset points", ha="left", va="bottom" if arriba else "top",
+                         rotation=35 if arriba else -35, rotation_mode="anchor",
+                         fontsize=tam_letra, color=TEXTO, zorder=3, annotation_clip=True)
+    axr.set_xticks([]), axr.set_yticks([])
+    for lado in axr.spines.values():
+        lado.set_visible(True), lado.set_color(TEXTO_2), lado.set_linewidth(0.6)
+    ax.indicate_inset_zoom(axr, edgecolor=TEXTO_2, linewidth=0.6, alpha=1.0)
+
+
+def figura_inicial_final(inst, x0, y0, res, lam, nombre, ancho=7.0, zona=None, sitio=None):
+    """F2 / F3: dibujo inicial y final; en el final, aristas con lambda_uv > 0 en color.
+
+    zona, sitio: si se dan (solo F3), el final lleva un recuadro con esa zona ampliada
+    (ver recuadro_ampliado).
+    """
     grande = inst.n > 20
     s0 = fr"Inicial, $\sigma^0={res.historial['sigma'][0]:.2f}$"
     s1 = fr"Final, $\sigma^\ast={res.sigma:.2f}$"
@@ -126,25 +156,27 @@ def figura_inicial_final(inst, x0, y0, res, lam, nombre, ancho=7.0):
         estilo = {}
     dibujar(axs[0], inst, x0, y0, limites=lim0, titulo=s0, **estilo)
     dibujar(axs[1], inst, res.x, res.y, colores_activas(lam), limites=lim1, titulo=s1, **estilo)
+    if grande and zona is not None:
+        recuadro_ampliado(axs[1], inst, res.x, res.y, colores_activas(lam), zona, sitio)
     leyenda_activas(axs[1])
     fig.tight_layout()
     guardar(fig, nombre)
 
 
 def figura_convergencia(corridas, residuos, nombre="F4_convergencia"):
-    """F4: (sigma^k - sigma*)/sigma* y residuo KKT por iteración, escala log, ambas instancias."""
+    """F4: (sigma^t - sigma*)/sigma* y residuo de estacionariedad (12) por iteración externa t, escala log."""
     fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.8))
     for (etiqueta, res), resid, col, mk in zip(corridas, residuos, (AZUL, NARANJA), ("o", "s")):
         s = np.array(res.historial["sigma"])
         brecha = (s - res.sigma) / res.sigma
-        k = np.arange(len(s))
+        t = np.arange(len(s))
         ok = brecha > 0
-        axs[0].semilogy(k[ok], brecha[ok], color=col, lw=1.5, marker=mk, ms=3, label=etiqueta)
-        axs[1].semilogy(k, resid, color=col, lw=1.5, marker=mk, ms=3, label=etiqueta)
-    axs[0].set_ylabel(r"$(\sigma^k-\sigma^\ast)/\sigma^\ast$")
+        axs[0].semilogy(t[ok], brecha[ok], color=col, lw=1.5, marker=mk, ms=3, label=etiqueta)
+        axs[1].semilogy(t, resid, color=col, lw=1.5, marker=mk, ms=3, label=etiqueta)
+    axs[0].set_ylabel(r"$(\sigma^t-\sigma^\ast)/\sigma^\ast$")
     axs[1].set_ylabel("Residuo de estacionariedad")
     for ax in axs:
-        ax.set_xlabel("Iteración externa $k$")
+        ax.set_xlabel("Iteración externa $t$")
         ax.grid(True, which="major", color="#e5e5e5", lw=0.5)
     axs[0].legend(frameon=False, fontsize=8)
     fig.tight_layout()
@@ -225,10 +257,10 @@ def animacion(inst, res, nombre, fps=4):
     lim = _limites(hx, hy)
     fig, ax = plt.subplots(figsize=(6, 6) if inst.n > 20 else (5, 4.5))
 
-    def cuadro(k):
+    def cuadro(t):
         ax.clear()
-        dibujar(ax, inst, hx[k], hy[k], limites=lim,
-                titulo=fr"{inst.nombre}: iteración {k}, $\sigma={hs[k]:.3f}$")
+        dibujar(ax, inst, hx[t], hy[t], limites=lim,
+                titulo=fr"{inst.nombre}: iteración {t}, $\sigma={hs[t]:.3f}$")
 
     anim = FuncAnimation(fig, cuadro, frames=len(hx), interval=1000 / fps)
     anim.save(ANIMACIONES / f"{nombre}.gif", writer=PillowWriter(fps=fps), dpi=110)

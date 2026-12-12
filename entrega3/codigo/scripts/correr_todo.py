@@ -99,10 +99,13 @@ def main():
                       for u, w, h, l in filas], "lrr")
 
     # ---------------- F2, F3, F4, A1, A2 ----------------
+    # F3: recuadro con el nudo central del dibujo final (zona x_min, x_max, y_min, y_max),
+    # puesto en la esquina inferior izquierda del panel, que está vacía (x, y, ancho, alto).
+    recuadro = {"jupyter-server": dict(zona=(6.25, 7.95, 3.3, 4.3), sitio=(2.4, 0.6, 3.25, 1.95))}
     for nom, fig, anim in (("receta", "F2_receta", "A1_receta"),
                            ("jupyter-server", "F3_jupyter_server", "A2_jupyter_server")):
         i, x0, y0, r, v = P[nom]
-        gr.figura_inicial_final(i, x0, y0, r, v["lam"], fig)
+        gr.figura_inicial_final(i, x0, y0, r, v["lam"], fig, **recuadro.get(nom, {}))
         gr.animacion(i, r, anim)
     residuos = [kkt.residuo_por_iteracion(P[n][0], P[n][3].historial) for n in noms]
     gr.figura_convergencia([(n, P[n][3]) for n in noms], residuos)

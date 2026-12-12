@@ -1,4 +1,4 @@
-"""Subproblemas cuadráticos de cada eje (QPSC, Entrega 2 ecs. QPx y QPy).
+"""Subproblemas cuadráticos de cada eje (QPSC, documento ecs. (6)–(7)).
 
     min 1/2 v'Av - v'b   sujeto a las restricciones del eje.
 
@@ -30,7 +30,7 @@ class ResultadoQP:
 
 
 def objetivo(v, A, b):
-    """f(v) = 1/2 v'Av - v'b (objetivo de cada QP)."""
+    """f(v) = 1/2 v'Av - v'b (objetivo de cada QP, (6)–(7))."""
     return 0.5 * v @ A @ v - v @ b
 
 
@@ -40,7 +40,7 @@ def gradiente_proyectado(x, grad, W):
 
 
 def qp_eje_x(A, b_x, x0, W, tol=TOL_X, max_iter=MAX_ITER_X):
-    """QP del eje x (solo cotas 0 <= x_i <= W) por proyección del gradiente.
+    """QP del eje x (6) (solo cotas 0 <= x_i <= W) por proyección del gradiente.
 
     Pasos: grad = Ax - b_x; paso de Cauchy s = grad'grad / grad'A grad;
     xbar = recortar(x - s grad); d = xbar - x; alpha = min(-grad'd / d'Ad, 1).
@@ -65,7 +65,7 @@ def qp_eje_x(A, b_x, x0, W, tol=TOL_X, max_iter=MAX_ITER_X):
 
 
 def restricciones_y(inst):
-    """Restricciones del eje y como C y <= c (orden: m aristas, n pisos, n techos).
+    """Restricciones del eje y (7) como C y <= c (orden: m aristas, n pisos, n techos).
 
     Arista (u,v): y_v - y_u <= -g; piso: -y_i <= 0; techo: y_i <= H.
     """
@@ -92,10 +92,10 @@ def trabajo_inicial(C, c, y, tol=TOL_ACTIVA_INI):
 
 
 def qp_eje_y(A, b_y, y0, C, c, trabajo=None, max_iter=None):
-    """QP del eje y por conjunto activo primal (N&W alg. 16.3, con g(y) <= 0).
+    """QP del eje y (7) por conjunto activo primal (N&W alg. 16.3, con g(y) <= 0).
 
-    En cada iteración resuelve con lstsq el sistema KKT con igualdades en el conjunto
-    de trabajo:  [A  C_W'; C_W  0] [p; lam_W] = [-(Ay - b_y); 0].
+    En cada iteración resuelve con lstsq el sistema KKT (9) con igualdades en el conjunto
+    de trabajo:  [A  C_W'; C_W  0] [Delta_y; lam_W] = [-(Ay - b_y); 0]  (en el código, p = Delta_y).
     `trabajo` permite el arranque en caliente; si es None, se calcula con trabajo_inicial.
     Tope de seguridad: 5 (número de restricciones) iteraciones.
     """

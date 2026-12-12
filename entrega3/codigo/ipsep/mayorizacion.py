@@ -1,6 +1,6 @@
-"""Bucle externo de la mayorización (Entrega 2, ec. descenso) y punto inicial.
+"""Bucle externo de la mayorización (documento, ec. (5)) y punto inicial (11).
 
-En cada iteración externa k: B^k = B(x^k, y^k); b_x = B^k x^k, b_y = B^k y^k; se resuelven
+En cada iteración externa t: B^t = B(x^t, y^t); b_x^t = B^t x^t, b_y^t = B^t y^t (8); se resuelven
 el QP del eje x (proyección del gradiente) y el del eje y (conjunto activo), cada uno
 hasta su tolerancia. Una evaluación de sigma por iteración externa.
 """
@@ -17,7 +17,7 @@ TOL_ACTIVA_X = 1e-10   # para contar cotas activas en x en el historial (como en
 
 
 def punto_inicial(inst):
-    """Punto inicial: pisos centrados y x repartidas por orden alfabético.
+    """Punto inicial (11): pisos centrados y x repartidas por orden alfabético.
 
     y_v = g ell(v) + (H - k g)/2;  en cada piso, x_v = W (j+1)/(c+1) para el j-ésimo
     de los c nodos del piso (los índices ya están en orden alfabético).
@@ -53,9 +53,9 @@ def _historial_vacio():
 
 
 def resolver(inst, x0=None, y0=None, tol=TOL_EXTERNA, max_iter=MAX_ITER_EXTERNA):
-    """Resuelve (P) por mayorización con restricciones.
+    """Resuelve (P) por mayorización con restricciones: QP (6)–(7) en cada iteración externa t.
 
-    Parada: (sigma^k - sigma^{k+1}) / sigma^k < tol (también si es negativa: se registra),
+    Parada: (sigma^t - sigma^{t+1}) / sigma^t < tol (también si es negativa: se registra),
     o max_iter iteraciones externas.
     """
     if x0 is None or y0 is None:
@@ -68,8 +68,8 @@ def resolver(inst, x0=None, y0=None, tol=TOL_EXTERNA, max_iter=MAX_ITER_EXTERNA)
     t0 = time.perf_counter()
     s = estres.sigma(x, y, inst.d, inst.w)
     _registrar(h, s, 0, 0, False, False, x, y, inst.W, 0, time.perf_counter() - t0)
-    estado, aumento, k, lam = "máximo de iteraciones", False, 0, np.zeros(len(c))
-    for k in range(1, max_iter + 1):
+    estado, aumento, t, lam = "máximo de iteraciones", False, 0, np.zeros(len(c))
+    for t in range(1, max_iter + 1):
         B = estres.matriz_B(x, y, inst.d, inst.w)
         rx = qp.qp_eje_x(A, B @ x, x, inst.W)
         ry = qp.qp_eje_y(A, B @ y, y, C, c, trabajo=trabajo)
@@ -82,11 +82,11 @@ def resolver(inst, x0=None, y0=None, tol=TOL_EXTERNA, max_iter=MAX_ITER_EXTERNA)
         if disminucion < tol:
             estado, aumento = "convergió", disminucion < 0
             break
-    return Resultado(x, y, s, estado, k, h["tiempo"][-1], aumento, lam, trabajo, h)
+    return Resultado(x, y, s, estado, t, h["tiempo"][-1], aumento, lam, trabajo, h)
 
 
 def resolver_sin_restricciones(inst, x0=None, y0=None, tol=TOL_EXTERNA, max_iter=MAX_ITER_EXTERNA):
-    """Mayorización sin restricciones (Gansner et al. 2004): A x = b_x, A y = b_y con lstsq.
+    """Mayorización sin restricciones (Gansner et al. 2005): A x = b_x^t, A y = b_y^t con lstsq.
 
     Mismo punto inicial y misma parada que `resolver`.
     """
@@ -98,8 +98,8 @@ def resolver_sin_restricciones(inst, x0=None, y0=None, tol=TOL_EXTERNA, max_iter
     t0 = time.perf_counter()
     s = estres.sigma(x, y, inst.d, inst.w)
     _registrar(h, s, 0, 0, False, False, x, y, None, 0, time.perf_counter() - t0)
-    estado, aumento, k = "máximo de iteraciones", False, 0
-    for k in range(1, max_iter + 1):
+    estado, aumento, t = "máximo de iteraciones", False, 0
+    for t in range(1, max_iter + 1):
         B = estres.matriz_B(x, y, inst.d, inst.w)
         x = np.linalg.lstsq(A, B @ x, rcond=None)[0]
         y = np.linalg.lstsq(A, B @ y, rcond=None)[0]
@@ -110,7 +110,7 @@ def resolver_sin_restricciones(inst, x0=None, y0=None, tol=TOL_EXTERNA, max_iter
         if disminucion < tol:
             estado, aumento = "convergió", disminucion < 0
             break
-    return Resultado(x, y, s, estado, k, h["tiempo"][-1], aumento, historial=h)
+    return Resultado(x, y, s, estado, t, h["tiempo"][-1], aumento, historial=h)
 
 
 # --------------------------------------------------------------------------
