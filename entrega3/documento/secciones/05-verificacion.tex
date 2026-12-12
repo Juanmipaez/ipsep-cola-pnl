@@ -82,8 +82,11 @@ hessiana del lagrangiano es $\nabla^2\sigma$; se proyecta sobre el espacio
 nulo $Z$ de las activas con multiplicador positivo, que contiene al cono
 crítico. Ningún valor propio de $Z^{\top}\nabla^2\sigma Z$ es negativo más
 allá de la tolerancia (el menor, del orden de $-10^{-9}$, cuenta como cero),
-como exige un mínimo local \citep[teo.~12.5, enunciado con
-LICQ]{nocedal2006}. Pero hay
+como exige un mínimo local; con restricciones lineales esta condición
+necesaria no requiere LICQ \citep[lema~12.7 y teo.~12.5]{nocedal2006}, y $Z$
+contiene el cono crítico para cualquier vector de multiplicadores KKT, así
+que el análisis vale también en \texttt{jupyter-server}, donde LICQ falla.
+Pero hay
 \textbf{dos} valores propios nulos: trasladar todo el dibujo en horizontal o
 en vertical es factible, porque paredes, piso y techo están inactivos, y no
 cambia $\sigma$. Por eso la condición suficiente
@@ -109,5 +112,5 @@ muestra que otros puntos iniciales llegan a un estrés menor.
     bucle externo converge. En el lienzo holgado no ocurre.
   \item \textbf{Nodos cercanos.} El modelo no impide que se acerquen; cerca
     de nodos coincidentes $\sigma$ deja de ser diferenciable y los términos
-    de $B^k$ crecen.
+    de $B^t$ crecen.
 \end{itemize}

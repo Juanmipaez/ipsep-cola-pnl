@@ -36,7 +36,7 @@ corrida.
 
 \subsection{Variables de decisión}
 
-\begin{wraptable}{r}{0.36\linewidth}
+\begin{wraptable}[14]{r}{0.36\linewidth}
   \vspace{-1.2em}
   \centering
   \caption{Solución de la receta.}
@@ -77,7 +77,8 @@ que los nodos se acerquen (la distancia mínima entre nodos es 0.041).
   \centering
   \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{F3_jupyter_server}
   \caption{\texttt{jupyter-server}: dibujo inicial (arriba) y final (abajo),
-    cada uno con su escala. En color, las aristas activas ($\lambda_{uv}>0$).}
+    cada uno con su escala. En color, las aristas activas ($\lambda_{uv}>0$).
+    El recuadro amplía el nudo del centro del dibujo final.}
   \label{fig:jupyter}
 \end{figure}
 
@@ -94,8 +95,8 @@ Los multiplicadores se analizan en la sección~\ref{sec:verificacion}.
 
 \subsection{Evolución del algoritmo}
 
-La figura~\ref{fig:convergencia} muestra, por iteración externa, la brecha
-relativa de estrés $(\sigma^k-\sigma^\ast)/\sigma^\ast$ y el residuo de
+La figura~\ref{fig:convergencia} muestra, por iteración externa $t$, la brecha
+relativa de estrés $(\sigma^t-\sigma^\ast)/\sigma^\ast$ y el residuo de
 estacionariedad de (P) (definido en la sección~\ref{sec:verificacion}). En la
 receta ambas curvas bajan casi en línea recta en escala logarítmica: es la
 convergencia lineal de la mayorización \citep{deleeuw1988}. En

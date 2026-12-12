@@ -12,7 +12,7 @@ no se menciona queda como en la corrida principal.
 Cada instancia se resuelve de tres formas desde el punto
 inicial~\eqref{eq:punto-inicial}: \emph{sin restricciones}, con la
 mayorización de \citet{gansner2004} (cada iteración resuelve
-$A\vect{x}=\vect{b}_x$ y $A\vect{y}=\vect{b}_y$ con \texttt{lstsq}); con el
+$A\vect{x}=\vect{b}^t_x$ y $A\vect{y}=\vect{b}^t_y$ con \texttt{lstsq}); con el
 \emph{lienzo holgado} (el resultado principal); y con el \emph{lienzo
 ajustado} $W=H=k\,g$, el menor con $\Omega\neq\emptyset$
 (tabla~\ref{tab:restricciones} y figura~\ref{fig:restricciones}).
@@ -96,7 +96,7 @@ Se resuelve con $g/L\in\{0.25,\,0.5,\,0.75,\,1,\,1.25\}$, recalculando el
 lienzo holgado con cada $g$ (tabla~\ref{tab:sensibilidad} y
 figura~\ref{fig:sensibilidad}).
 
-\begin{table}[!ht]
+\begin{table}[t]
   \centering
   \caption{Sensibilidad a $g/L$: estrés final, aristas activas y longitud
     media de arista.}
@@ -105,7 +105,7 @@ figura~\ref{fig:sensibilidad}).
   \input{../codigo/resultados/tablas/T8_sensibilidad_g.tex}
 \end{table}
 
-\begin{figure}[!ht]
+\begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{F7_sensibilidad_g}
   \caption{Receta: dibujo final para cada $g/L$. En color, las aristas

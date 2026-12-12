@@ -33,6 +33,8 @@
             headsep=0.9cm]{geometry}
 \linespread{1.13}
 \setlength{\parskip}{0.3em}
+\widowpenalty=10000
+\clubpenalty=10000   % sin líneas viudas ni huérfanas
 \setlength{\jot}{7pt}
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{12pt plus 3pt minus 3pt}%
@@ -40,6 +42,7 @@
 \usepackage{booktabs,tabularx}
 \renewcommand{\arraystretch}{1.3}
 \usepackage{graphicx,wrapfig}
+\usepackage{placeins}
 \graphicspath{{figuras/}{../codigo/resultados/figuras/}}
 
 % ---------- Color, encabezados y títulos ----------
@@ -96,8 +99,10 @@
 % ---------- Datos de portada ----------
 \newcommand{\titulo}{Disposición de grafos con restricciones de separación:
   implementación computacional, solución y análisis de resultados}
+\newcommand{\video}{https://youtu.be/DTKpYs5cpV4}                % ← enlace del video
 \newcommand{\autor}{Juan Miguel Paez Tatis\\[0.2em]
-  {\small Repositorio: \url{https://github.com/Juanmipaez/ipsep-cola-pnl}}}                 % ← su nombre
+  {\small Repositorio: \url{https://github.com/Juanmipaez/ipsep-cola-pnl}}\\
+  {\small Video: \url{\video}}}                 % ← su nombre
 \newcommand{\curso}{Programación No Lineal}
 \newcommand{\institucion}{Universidad Nacional de Colombia}
 
@@ -108,7 +113,7 @@
   {\raggedright\LARGE\bfseries\color{acento} \titulo\par}
   \vspace{0.8em}
   {\large \autor}\par
-  {\small\itshape \institucion\ \;·\ \curso\ \;·\ 6 de diciembre de 2026}\par
+  {\small\itshape \institucion\ \;·\ \curso\ \;·\ 13 de diciembre de 2026}\par
   \endgroup
   \vspace{0.6em}}
 
@@ -123,6 +128,7 @@
 \input{secciones/04-resultados}
 \input{secciones/05-verificacion}
 \input{secciones/06-analisis}
+\FloatBarrier
 \input{secciones/07-conclusiones}
 
 \bibliographystyle{plainnat-es}

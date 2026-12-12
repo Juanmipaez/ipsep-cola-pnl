@@ -13,25 +13,25 @@ curso (figura~\ref{fig:flujo}).
 
 \subsection{Principio y subproblema de cada iteración}
 
-Dado el dibujo actual $(\vect{x}^k,\vect{y}^k)$, se construye una cuadrática
-$F^k\ge\sigma$ que coincide con $\sigma$ en ese dibujo; la cota sale de la
+Dado el dibujo actual $(\vect{x}^t,\vect{y}^t)$ de la iteración externa $t$,
+se construye una cuadrática $F^t\ge\sigma$ que coincide con $\sigma$ en ese dibujo; la cota sale de la
 desigualdad de Cauchy--Schwarz \citep{gansner2004}. Si el dibujo siguiente
-minimiza $F^k$ sobre $\Omega$,
+minimiza $F^t$ sobre $\Omega$,
 \begin{equation}\label{eq:descenso}
-  \sigma(\vect{x}^{k+1},\vect{y}^{k+1})
-  \le F^k(\vect{x}^{k+1},\vect{y}^{k+1})
-  \le F^k(\vect{x}^{k},\vect{y}^{k})
-  =\sigma(\vect{x}^{k},\vect{y}^{k}),
+  \sigma(\vect{x}^{t+1},\vect{y}^{t+1})
+  \le F^t(\vect{x}^{t+1},\vect{y}^{t+1})
+  \le F^t(\vect{x}^{t},\vect{y}^{t})
+  =\sigma(\vect{x}^{t},\vect{y}^{t}),
 \end{equation}
-así que el estrés nunca aumenta \citep{gansner2004,dwyer2006}. $F^k$ se separa
+así que el estrés nunca aumenta \citep{gansner2004,dwyer2006}. $F^t$ se separa
 por ejes y da dos programas cuadráticos (QP), el problema QPSC de
 \citet[ec.~2]{dwyer2006}:
 \begin{align}
   \min_{\vect{x}}\quad
-    & f_x(\vect{x})=\tfrac12\,\vect{x}^{\top}A\,\vect{x}-\vect{x}^{\top}\vect{b}_x
+    & f_x(\vect{x})=\tfrac12\,\vect{x}^{\top}A\,\vect{x}-\vect{x}^{\top}\vect{b}^t_x
     && \text{t.q.}\quad 0\le x_i\le W, \label{eq:QPx}\\
   \min_{\vect{y}}\quad
-    & f_y(\vect{y})=\tfrac12\,\vect{y}^{\top}A\,\vect{y}-\vect{y}^{\top}\vect{b}_y
+    & f_y(\vect{y})=\tfrac12\,\vect{y}^{\top}A\,\vect{y}-\vect{y}^{\top}\vect{b}^t_y
     && \text{t.q.}\quad y_v-y_u+g\le0,\quad 0\le y_i\le H, \label{eq:QPy}
 \end{align}
 con
@@ -42,15 +42,15 @@ con
     \sum_{l\ne i} w_{il}, & i=j,
   \end{cases}
   \qquad
-  \vect{b}_x=B^k\vect{x}^k,\quad \vect{b}_y=B^k\vect{y}^k,
+  \vect{b}^t_x=B^t\vect{x}^t,\quad \vect{b}^t_y=B^t\vect{y}^t,
   \qquad
-  B^k_{ij}=
+  B^t_{ij}=
   \begin{cases}
-    -\dfrac{w_{ij}\,d_{ij}}{\norm{\vect{p}^k_i-\vect{p}^k_j}_2}, & i\ne j,\\[8pt]
-    -\sum_{l\ne i} B^k_{il}, & i=j.
+    -\dfrac{w_{ij}\,d_{ij}}{\norm{\vect{p}^t_i-\vect{p}^t_j}_2}, & i\ne j,\\[8pt]
+    -\sum_{l\ne i} B^t_{il}, & i=j.
   \end{cases}
 \end{equation}
-$A$ (laplaciano ponderado) es semidefinida positiva y constante; solo $B^k$
+$A$ (laplaciano ponderado) es semidefinida positiva y constante; solo $B^t$
 cambia con el dibujo, y su término $(i,j)$ se toma como cero si los nodos
 coinciden \citep{gansner2004,dwyer2006}. Cada QP es convexo, así que sus
 condiciones KKT son necesarias y suficientes \citep[teo.~16.4]{nocedal2006}.
@@ -66,11 +66,11 @@ condiciones KKT son necesarias y suficientes \citep[teo.~16.4]{nocedal2006}.
         align=center, inner sep=0pt, font=\footnotesize},
       flecha/.style={-{Stealth[length=2mm]}, draw=acento, thick}]
     \node[caja] (ini) {Dibujo por pisos\\$(\vect{x}^0,\vect{y}^0)$; $A$, $\sigma^0$};
-    \node[caja, right=of ini] (B) {Calcular $B^k$,\\$\vect{b}_x$, $\vect{b}_y$ \eqref{eq:Ab}};
+    \node[caja, right=of ini] (B) {Calcular $B^t$,\\$\vect{b}^t_x$, $\vect{b}^t_y$ \eqref{eq:Ab}};
     \node[caja, right=of B] (qx) {QP eje $x$ \eqref{eq:QPx}\\proyección del gradiente};
     \node[caja, right=of qx] (qy) {QP eje $y$ \eqref{eq:QPy}\\conjunto activo};
-    \node[caja, below=1.3cm of qy] (s) {Evaluar\\$\sigma^{k+1}$};
-    \node[decide, left=0.6cm of s] (d) {¿Disminución\\relativa $<10^{-6}$\\o $k+1=1000$?};
+    \node[caja, below=1.3cm of qy] (s) {Evaluar\\$\sigma^{t+1}$};
+    \node[decide, left=0.6cm of s] (d) {¿Disminución\\relativa $<10^{-6}$\\o $t+1=1000$?};
     \node[caja, left=0.6cm of d] (fin) {Fin y\\verificación KKT};
     \draw[flecha] (ini) -- (B);
     \draw[flecha] (B) -- (qx);
@@ -79,7 +79,7 @@ condiciones KKT son necesarias y suficientes \citep[teo.~16.4]{nocedal2006}.
     \draw[flecha] (s) -- (d);
     \draw[flecha] (d) -- node[above, font=\footnotesize] {sí} (fin);
     \draw[flecha] (d.north) |- node[pos=0.75, below, font=\footnotesize]
-      {no: $k\leftarrow k+1$} ([yshift=-0.5cm]B.south) -- (B.south);
+      {no: $t\leftarrow t+1$} ([yshift=-0.5cm]B.south) -- (B.south);
   \end{tikzpicture}
   \caption{Diagrama de flujo del algoritmo.}
   \label{fig:flujo}
@@ -93,7 +93,7 @@ recortar a $[0,W]$. Se sigue \citet[fig.~8]{dwyer2006}\footnote{Allí el
 gradiente aparece como $A\vect{x}+\vect{b}$ y $\alpha$ como un máximo; se usan
 las expresiones que corresponden a su ecuación~(2) y a su definición de
 $\alpha$ como minimizador en $[0,1]$.}. Desde $\vect{x}$, con
-$\nabla f_x=A\vect{x}-\vect{b}_x$:
+$\nabla f_x=A\vect{x}-\vect{b}^t_x$:
 \begin{gather*}
   s=\frac{\nabla f_x^{\top}\nabla f_x}{\nabla f_x^{\top}A\,\nabla f_x},\qquad
   \vect{d}=\operatorname{recortar}(\vect{x}-s\nabla f_x,\,0,\,W)-\vect{x},\\
@@ -107,7 +107,7 @@ $\norm{\vect{x}-\operatorname{recortar}(\vect{x}-\nabla f_x,0,W)}_\infty$ es
 pequeño: vale cero exactamente en los puntos KKT del QP
 \citep[ejercicio~17.9]{nocedal2006}.
 
-\subsection{Eje \texorpdfstring{$y$}{y}: conjunto activo primal}
+\subsection{Eje \texorpdfstring{$y$}{y}: conjunto activo primal}\label{sec:conjunto-activo}
 
 El QP~\eqref{eq:QPy} tiene $m$ restricciones de aristas, que acoplan
 variables, y $2n$ cotas. Se resuelve con el método de conjunto activo para QP
@@ -116,13 +116,13 @@ trabajo $\mathcal{W}$ se tratan como igualdades, y en cada iteración se
 resuelve
 \begin{equation}\label{eq:kkt-trabajo}
   \begin{bmatrix} A & C_{\mathcal{W}}^{\top}\\ C_{\mathcal{W}} & 0\end{bmatrix}
-  \begin{bmatrix} \vect{p}\\ \vect{\lambda}_{\mathcal{W}}\end{bmatrix}
-  =\begin{bmatrix} -(A\vect{y}-\vect{b}_y)\\ \vect{0}\end{bmatrix},
+  \begin{bmatrix} \Delta\vect{y}\\ \vect{\lambda}_{\mathcal{W}}\end{bmatrix}
+  =\begin{bmatrix} -(A\vect{y}-\vect{b}^t_y)\\ \vect{0}\end{bmatrix},
 \end{equation}
 con $C_{\mathcal{W}}$ los gradientes de las restricciones de $\mathcal{W}$.
-Si $\vect{p}=\vect{0}$ y todo $\vect{\lambda}_{\mathcal{W}}\ge0$, $\vect{y}$ es
+Si $\Delta\vect{y}=\vect{0}$ y todo $\vect{\lambda}_{\mathcal{W}}\ge0$, $\vect{y}$ es
 la solución; si algún multiplicador es negativo, se quita de $\mathcal{W}$ la
-restricción con el más negativo. Si $\vect{p}\ne\vect{0}$, el paso $\alpha\le1$
+restricción con el más negativo. Si $\Delta\vect{y}\ne\vect{0}$, el paso $\alpha\le1$
 es el mayor que no viola otra restricción (prueba de la razón), y la que lo
 bloquea entra a $\mathcal{W}$. Cada QP arranca desde el $\vect{y}$ y el
 $\mathcal{W}$ de la iteración externa anterior, porque los QP consecutivos se
@@ -136,6 +136,13 @@ conjunto activo. Se eligió el conjunto activo: resuelve el QP de forma exacta
 de programar. Su costo, un sistema lineal por iteración, no pesa con
 $n\le100$.
 
+\paragraph{Ciclado.} Como advirtió la segunda entrega, el conjunto activo
+puede ciclar si los gradientes de las activas son dependientes: entonces el
+sistema~\eqref{eq:kkt-trabajo} es singular y \texttt{lstsq} da la solución de
+norma mínima. El tope de $5(m+2n)$ iteraciones protege del ciclado, y ningún
+QP del eje $y$ llegó a ese tope, ni siquiera en los casos en que LICQ falla
+(\texttt{jupyter-server} y lienzo ajustado).
+
 \subsection{Restricciones, derivadas, parada y parámetros}
 
 \begin{itemize}
@@ -148,7 +155,7 @@ $n\le100$.
     no ser semidefinida positiva, no se usa; ella y $\nabla\sigma$ solo
     sirven para verificar la solución (sección~\ref{sec:verificacion}).
   \item \textbf{Parada externa.} Disminución relativa
-    $(\sigma^k-\sigma^{k+1})/\sigma^k$ menor que la tolerancia, o el máximo
+    $(\sigma^t-\sigma^{t+1})/\sigma^t$ menor que la tolerancia, o el máximo
     de iteraciones; estado «convergió» o «máximo de iteraciones». Si el
     cociente sale negativo por redondeo, también se para y se registra. Una
     evaluación de $\sigma$ por iteración.
@@ -170,12 +177,12 @@ pequeño; los topes internos solo protegen de casos anómalos.
             & Máximo de iteraciones & 1000 \\
     Eje $x$ & Tolerancia del gradiente proyectado ($\norm{\cdot}_\infty$) & $10^{-9}$ \\
             & Tope de iteraciones & 1000 \\
-    Eje $y$ & Paso nulo, $\norm{\vect{p}}_\infty$; multiplicador negativo &
+    Eje $y$ & Paso nulo, $\norm{\Delta\vect{y}}_\infty$; multiplicador negativo &
               $10^{-10}$; $<-10^{-10}$ \\
-            & Prueba de la razón: solo si $\vect{a}_i^{\top}\vect{p}>$ & $10^{-14}$ \\
+            & Prueba de la razón: solo si $\vect{a}_i^{\top}\Delta\vect{y}>$ & $10^{-14}$ \\
             & Activas en el dibujo inicial (holgura $\le$) & $10^{-10}$ \\
             & Tope de iteraciones & $5(m+2n)$ \\
-    Ambos   & Nodos coincidentes, $B^k_{ij}=0$ (distancia $<$) & $10^{-12}$ \\
+    Ambos   & Nodos coincidentes, $B^t_{ij}=0$ (distancia $<$) & $10^{-12}$ \\
     \bottomrule
   \end{tabularx}
 \end{table}

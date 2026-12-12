@@ -88,8 +88,9 @@ arriba):
     depende, generada desde los metadatos instalados
     (\texttt{jupyter-server}~2.21.1, Python~3.14.10).
 \end{itemize}
-El código comprueba en ambas los supuestos de las entregas anteriores: grafo
-acíclico, conexo sin dirección y $H\ge k\,g$, así que $\Omega\neq\emptyset$.
+El código comprueba en ambas los supuestos 1, 2 y 4 de la primera entrega
+(grafo acíclico, conexo sin dirección y $H\ge k\,g$), así que
+$\Omega\neq\emptyset$.
 
 \begin{table}[ht]
   \centering
@@ -101,5 +102,8 @@ acíclico, conexo sin dirección y $H\ge k\,g$, así que $\Omega\neq\emptyset$.
 \end{table}
 
 \paragraph{Cambios respecto a las entregas anteriores.} El modelo y sus
-supuestos no cambian; solo se fijan las instancias y los valores de $L$, $g$,
-$W$ y $H$. El único cambio es de algoritmo (sección~\ref{sec:algoritmo}).
+supuestos no cambian. Se fijan las instancias y los valores de $L$, $g$, $W$
+y $H$ (con $W=H$, decisión de esta entrega). El punto inicial ajusta el
+dibujo por pisos de las entregas anteriores
+(sección~\ref{sec:punto-inicial}), y el único cambio de método es la elección
+del conjunto activo para el eje $y$ (sección~\ref{sec:conjunto-activo}).

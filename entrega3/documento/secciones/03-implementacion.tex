@@ -12,9 +12,15 @@
 Todo está escrito en Python~3.14.10, con NumPy~2.5.5 \citep{harris2020} para
 el álgebra lineal, SciPy~1.18.1 \citep{virtanen2020} para los multiplicadores
 y el espacio nulo, NetworkX~3.7 \citep{hagberg2008} para los caminos del grafo
-y Matplotlib~3.11.2 \citep{hunter2007} para figuras y animaciones. Las pruebas
-usan pytest~9.2.0. Los dos métodos de optimización (sección~\ref{sec:algoritmo})
-están programados a mano; ninguna biblioteca resuelve (P) ni sus QP.
+y Matplotlib~3.11.2 \citep{hunter2007} para figuras y animaciones (estas se
+guardan como GIF con Pillow~13.0.0, \citealp{pillow}). Las pruebas usan
+pytest~9.2.0 \citep{pytest}. Los dos métodos de optimización
+(sección~\ref{sec:algoritmo}) están programados a mano; ninguna biblioteca
+resuelve (P) ni sus QP.\footnote{En la implementación se usó Claude Code
+(Anthropic) como asistente de programación y de revisión de redacción. La
+formulación, la elección y el diseño de los métodos, las pruebas, los análisis
+y la interpretación de los resultados son del autor, que revisó el código y
+los resultados.}
 
 \subsection{Organización del código}
 
@@ -50,7 +56,7 @@ tabla~\ref{tab:codigo} ubica cada elemento que pide la rúbrica.
         Para verificar, las $m+4n$ restricciones de (P) en una sola matriz. \\
     Gradientes y hessianas & \texttt{estres.py}, \texttt{matriz\_A},
       \texttt{matriz\_B}, \texttt{gradiente}, \texttt{hessiana\_numerica}
-      & $A$ y $B^k$ según~\eqref{eq:Ab}, con $B^k_{ij}=0$ si los nodos
+      & $A$ y $B^t$ según~\eqref{eq:Ab}, con $B^t_{ij}=0$ si los nodos
         coinciden. Gradiente analítico~\eqref{eq:grad-sigma}. Hessiana de
         $\sigma$ por diferencias centrales del gradiente. \\
     Algoritmo & \texttt{qp.py}, \texttt{qp\_eje\_x}, \texttt{qp\_eje\_y};
@@ -71,22 +77,25 @@ tabla~\ref{tab:codigo} ubica cada elemento que pide la rúbrica.
 calcula una vez. El gradiente de $\sigma$ se calcula con las mismas matrices,
 \begin{equation}\label{eq:grad-sigma}
   \nabla_{\vect{x}}\sigma=2\bigl(A-B(\vect{x},\vect{y})\bigr)\vect{x},\qquad
-  \nabla_{\vect{y}}\sigma=2\bigl(A-B(\vect{x},\vect{y})\bigr)\vect{y},
+  \nabla_{\vect{y}}\sigma=2\bigl(A-B(\vect{x},\vect{y})\bigr)\vect{y}
 \end{equation}
-y, junto con la hessiana numérica (paso $h=10^{-6}$, simetrizada), solo se
+(es la expresión~(12) de la segunda entrega, escrita en forma matricial) y,
+junto con la hessiana numérica (paso $h=10^{-6}$, simetrizada), solo se
 usa en la verificación. Una prueba compara~\eqref{eq:grad-sigma} con
 diferencias finitas.
 
-\subsection{Punto inicial}
+\subsection{Punto inicial}\label{sec:punto-inicial}
 
-Se parte del dibujo por pisos de la segunda entrega:
+Se parte de una versión del dibujo por pisos de las entregas anteriores,
+centrada en el lienzo:
 \begin{equation}\label{eq:punto-inicial}
   y_v^0=g\,\ell(v)+\frac{H-k\,g}{2},\qquad
   x_v^0=W\,\frac{j+1}{c+1},
 \end{equation}
 donde $\ell(v)$ es el número de aristas del camino dirigido más largo que
 sale de $v$, y $v$ es el $j$-ésimo ($j=0,\dots,c-1$, en orden alfabético) de
-los $c$ nodos de su piso. Se eligió porque es factible por construcción: cada
+los $c$ nodos de su piso. El desplazamiento $(H-k\,g)/2$ y la regla de
+reparto en $x$ son nuevos en esta entrega. Se eligió porque es factible por construcción: cada
 arista baja al menos un piso de altura $g$, y el dibujo queda centrado en el
 lienzo. Además, ningún par de nodos coincide, así que $B^0$ está bien
 definida, y no depende del azar. El efecto de cambiarlo se estudia en la

@@ -12,7 +12,7 @@ Se formula, analiza y resuelve el problema de IPSep-CoLa (Dwyer, Koren y Marriot
 | 2 | Análisis teórico, condiciones KKT y selección de algoritmos | [`entrega2/main.pdf`](entrega2/main.pdf) |
 | 3 | Implementación, solución numérica y análisis de resultados | [`entrega3/documento/main.pdf`](entrega3/documento/main.pdf) |
 
-Video de la Entrega 3: *(enlace por agregar)*.
+Video de la Entrega 3: <https://youtu.be/DTKpYs5cpV4>.
 
 ## Reproducir los resultados de la Entrega 3
 
